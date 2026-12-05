@@ -18,6 +18,9 @@
     <a href="https://github.com/hilalglitchly/Unilak-Mart/issues/new?labels=bug">Report Bug</a>
     &middot;
     <a href="https://github.com/hilalglitchly/Unilak-Mart/issues/new?labels=enhancement">Request Feature</a>
+    <br />
+    <br />
+    <strong>English</strong> &middot; <a href="README.id.md">Bahasa Indonesia</a>
   </p>
 </div>
 
