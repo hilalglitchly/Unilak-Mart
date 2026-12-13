@@ -1,5 +1,6 @@
 "use client";
 
+import { Flag } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
@@ -638,9 +639,11 @@ export default function PesananPage() {
                         );
                       }
                     }}
-                    className="inline-flex min-h-11 items-center rounded-xl border border-[#111827]/35 bg-white px-3.5 py-2 text-xs font-bold text-[#334155] hover:bg-[#F8FAFC]"
+                    aria-label={isEn ? `Report issue for ${order.code}` : `Laporkan kendala ${order.code}`}
+                    title={isEn ? "Report Issue" : "Laporkan Kendala"}
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/60 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
                   >
-                    {isEn ? "Report Issue" : "Laporkan Kendala"}
+                    <Flag className="h-4.5 w-4.5" aria-hidden="true" />
                   </button>
                 </div>
               </li>

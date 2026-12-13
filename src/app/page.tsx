@@ -51,7 +51,9 @@ function ListingCard({
       <article className="flex w-[min(82%,320px)] shrink-0 snap-start items-center gap-3 rounded-2xl border-2 border-[#111827] bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#111827] md:w-auto md:max-w-none">
         <Link
           href={`/listing/${item.id}`}
-          className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-[#111827] p-2 ${item.cardBg}`}
+          className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#111827] ${
+            item.uploadedImages && item.uploadedImages[0] ? "p-0" : "p-2"
+          } ${item.cardBg}`}
           aria-label={isEn ? `View details for ${item.title}` : `Lihat detail ${item.title}`}
         >
           {item.uploadedImages && item.uploadedImages[0] ? (
@@ -59,9 +61,9 @@ function ListingCard({
               unoptimized
               src={item.uploadedImages[0]}
               alt={isEn ? `Photo of ${item.title}` : `Foto ${item.title}`}
-              width={80}
-              height={80}
-              className="h-full w-full rounded object-contain"
+              width={96}
+              height={96}
+              className="h-full w-full object-cover"
             />
           ) : (
             <ProductIllustration type={item.illustration} className="h-14 w-16" />
@@ -116,11 +118,13 @@ function ListingCard({
     <article className="listing-card-shell flex flex-col justify-between rounded-xl border-2 border-[#111827] bg-white transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#111827] active:scale-[0.995] sm:rounded-2xl">
       <div>
         <div
-          className={`relative flex h-28 items-center justify-center rounded-t-[10px] border-b-2 border-[#111827] p-2.5 sm:h-32 sm:rounded-t-[14px] sm:p-3 xl:h-36 ${item.cardBg}`}
+          className={`relative flex h-32 items-center justify-center overflow-hidden rounded-t-[10px] border-b-2 border-[#111827] sm:h-36 sm:rounded-t-[14px] xl:h-40 ${
+            item.uploadedImages && item.uploadedImages[0] ? "p-0" : "p-2.5 sm:p-3"
+          } ${item.cardBg}`}
         >
           {meaningfulBadge && (
             <span
-              className={`absolute top-1.5 left-1.5 rounded-md border border-[#111827] px-1.5 py-0.5 text-[10px] font-extrabold sm:top-2.5 sm:left-2.5 sm:px-2 sm:text-[11px] ${meaningfulBadge.tone}`}
+              className={`absolute top-1.5 left-1.5 z-10 rounded-md border border-[#111827] px-1.5 py-0.5 text-[10px] font-extrabold shadow-sm sm:top-2.5 sm:left-2.5 sm:px-2 sm:text-[11px] ${meaningfulBadge.tone}`}
             >
               {meaningfulBadge.label}
             </span>
@@ -139,7 +143,16 @@ function ListingCard({
                   ? `Save ${item.title}`
                   : `Simpan ${item.title}`
             }
-            className={`absolute top-1.5 right-1.5 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] transition-transform active:scale-95 sm:top-2 sm:right-2 ${
+            title={
+              isSaved
+                ? isEn
+                  ? "Remove bookmark"
+                  : "Hapus simpanan"
+                : isEn
+                  ? "Save listing"
+                  : "Simpan listing"
+            }
+            className={`absolute top-1.5 right-1.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] shadow-sm transition-transform active:scale-95 sm:top-2 sm:right-2 ${
               isSaved
                 ? "bg-[#FACC15] text-[#111827]"
                 : "bg-white/95 text-[#111827] hover:bg-[#FEF9C3]"
@@ -163,9 +176,9 @@ function ListingCard({
                 unoptimized
                 src={item.uploadedImages[0]}
                 alt={isEn ? `Photo of ${item.title}` : `Foto ${item.title}`}
-                width={320}
-                height={180}
-                className="h-full w-full rounded-lg object-contain"
+                width={360}
+                height={240}
+                className="h-full w-full object-cover"
               />
             ) : (
               <ProductIllustration type={item.illustration} className="h-20 w-28 sm:h-24 sm:w-32" />

@@ -1,7 +1,9 @@
 "use client";
 
+import { BadgeCheck, Bookmark, Check, Link2, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { ProductIllustration } from "@/components/CartoonVisuals";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import {
@@ -28,6 +30,7 @@ export function SellerStorefrontClient({
   initialSeller: SellerStorefrontSummary | null;
 }) {
   const { products, savedIds, toggleSave, showToast, locale } = useMarketplace();
+  const [copiedLink, setCopiedLink] = useState(false);
   const isEn = locale === "en";
   const normalizedSlug = slug.trim().toLowerCase();
 
@@ -120,8 +123,9 @@ export function SellerStorefrontClient({
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 {seller.verified && (
-                  <span className="rounded-md border border-[#15803D] bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-extrabold text-[#14532D]">
-                    {isEn ? "KTM Verified" : "KTM Terverifikasi"}
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#15803D] bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-extrabold text-[#14532D]">
+                    <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{isEn ? "KTM Verified" : "KTM Terverifikasi"}</span>
                   </span>
                 )}
                 {seller.isUmkm && (
@@ -175,7 +179,7 @@ export function SellerStorefrontClient({
               ? "Direct cash COD at official Unilak campus spots with 0% admin fee. Seller WhatsApp unlocks automatically after your COD order is approved."
               : "Transaksi COD tunai langsung di titik kampus Unilak dengan 0% biaya admin. Nomor WhatsApp penjual terbuka otomatis setelah pesanan COD disetujui."}
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -190,9 +194,15 @@ export function SellerStorefrontClient({
                   "noopener,noreferrer"
                 );
               }}
-              className="inline-flex min-h-10 items-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] px-3.5 text-xs font-extrabold text-[#14532D] hover:bg-[#BBF7D0]"
+              aria-label={
+                isEn ? "Share storefront to WhatsApp" : "Bagikan etalase ke WhatsApp"
+              }
+              title={
+                isEn ? "Share storefront to WhatsApp" : "Bagikan etalase ke WhatsApp"
+              }
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
             >
-              {isEn ? "Share Storefront to WA" : "Bagikan Etalase ke WA"}
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -201,6 +211,8 @@ export function SellerStorefrontClient({
                   typeof window !== "undefined" ? window.location.href : "";
                 try {
                   await navigator.clipboard.writeText(shareUrl);
+                  setCopiedLink(true);
+                  setTimeout(() => setCopiedLink(false), 1800);
                   showToast(
                     isEn
                       ? "Storefront link copied."
@@ -214,9 +226,27 @@ export function SellerStorefrontClient({
                   );
                 }
               }}
-              className="inline-flex min-h-10 items-center rounded-xl border-2 border-[#111827] bg-white px-3.5 text-xs font-extrabold text-[#111827] hover:bg-[#FEF9C3]"
+              aria-label={isEn ? "Copy storefront link" : "Salin tautan etalase"}
+              title={
+                copiedLink
+                  ? isEn
+                    ? "Link copied"
+                    : "Tautan disalin"
+                  : isEn
+                    ? "Copy link"
+                    : "Salin link"
+              }
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
+                copiedLink
+                  ? "bg-[#15803D] text-white"
+                  : "bg-white text-[#111827] hover:bg-[#FEF9C3]"
+              }`}
             >
-              {isEn ? "Copy Link" : "Salin Link"}
+              {copiedLink ? (
+                <Check className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Link2 className="h-5 w-5" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -258,11 +288,13 @@ export function SellerStorefrontClient({
                   className="flex flex-col overflow-hidden rounded-2xl border-2 border-[#111827] bg-white shadow-[3px_3px_0px_#111827]"
                 >
                   <div
-                    className={`relative flex aspect-[4/3] items-center justify-center border-b-2 border-[#111827] p-3 ${item.cardBg}`}
+                    className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b-2 border-[#111827] ${
+                      item.uploadedImages && item.uploadedImages[0] ? "p-0" : "p-3"
+                    } ${item.cardBg}`}
                   >
                     {(item.isUmkm || item.price === 0 || isSoldOut) && (
                       <span
-                        className={`absolute top-2 left-2 rounded-md border border-[#111827] px-2 py-0.5 text-[10px] font-extrabold ${
+                        className={`absolute top-2 left-2 z-10 rounded-md border border-[#111827] px-2 py-0.5 text-[10px] font-extrabold shadow-sm ${
                           isSoldOut
                             ? "bg-[#FEF2F2] text-[#991B1B]"
                             : item.badgeTone === "green"
@@ -293,22 +325,26 @@ export function SellerStorefrontClient({
                             ? `Save ${item.title}`
                             : `Simpan ${item.title}`
                       }
-                      className={`absolute top-2 right-2 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#111827] ${
+                      title={
+                        isSaved
+                          ? isEn
+                            ? "Remove bookmark"
+                            : "Hapus simpanan"
+                          : isEn
+                            ? "Save listing"
+                            : "Simpan listing"
+                      }
+                      className={`absolute top-2 right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] shadow-sm transition-transform active:scale-95 ${
                         isSaved
                           ? "bg-[#FACC15] text-[#111827]"
-                          : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                          : "bg-white/95 text-[#111827] hover:bg-[#FEF9C3]"
                       }`}
                     >
-                      <svg
-                        viewBox="0 0 20 20"
+                      <Bookmark
                         className="h-4 w-4"
                         fill={isSaved ? "currentColor" : "none"}
-                        stroke="currentColor"
-                        strokeWidth="2"
                         aria-hidden="true"
-                      >
-                        <path d="M5 3.5h10a1 1 0 0 1 1 1v12.2l-6-3.4-6 3.4V4.5a1 1 0 0 1 1-1Z" />
-                      </svg>
+                      />
                     </button>
 
                     {item.uploadedImages && item.uploadedImages[0] ? (
@@ -316,9 +352,9 @@ export function SellerStorefrontClient({
                         unoptimized
                         src={item.uploadedImages[0]}
                         alt={item.title}
-                        width={280}
-                        height={210}
-                        className="h-full w-full rounded-lg object-contain"
+                        width={360}
+                        height={270}
+                        className="h-full w-full object-cover"
                       />
                     ) : (
                       <ProductIllustration

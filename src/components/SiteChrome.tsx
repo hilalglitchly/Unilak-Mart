@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
@@ -575,19 +576,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     disabled={signingOut}
                     onClick={() => void handleHeaderSignOut()}
                     aria-label={isEn ? "Log out of your account" : "Keluar dari akun"}
-                    className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-xl border-2 border-[#111827] bg-white px-2.5 py-2 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60 lg:px-3 lg:text-sm"
+                    title={isEn ? "Log Out" : "Keluar"}
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#991B1B] hover:bg-[#FEF2F2] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
                   >
-                    <svg
-                      viewBox="0 0 20 20"
-                      className="h-4 w-4 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      aria-hidden="true"
-                    >
-                      <path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 14l4-4-4-4M16 10H8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span>{isEn ? "Log Out" : "Keluar"}</span>
+                    <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
                   </button>
                 </div>
               ) : (
@@ -951,9 +943,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => setNotifOpen(false)}
             aria-label={isEn ? "Close notifications dialog" : "Tutup dialog notifikasi"}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold text-[#111827] hover:bg-[#E2E8F0]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#E2E8F0]"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 

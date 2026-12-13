@@ -1,5 +1,6 @@
 "use client";
 
+import { BookmarkX, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -1208,7 +1209,7 @@ export default function ProfilPage() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={async () => {
@@ -1232,7 +1233,7 @@ export default function ProfilPage() {
                               : `"${item.title}" ditandai Terjual (stok 0).`
                         );
                       }}
-                      className="min-h-11 rounded-xl border-2 border-[#111827] bg-[#15803D] px-3.5 text-xs font-bold text-white"
+                      className="min-h-11 flex-1 rounded-xl border-2 border-[#111827] bg-[#15803D] px-3.5 text-xs font-bold text-white sm:flex-none"
                     >
                       {isSold
                         ? isEn
@@ -1267,29 +1268,49 @@ export default function ProfilPage() {
                               : `"${item.title}" dinonaktifkan sementara.`
                         );
                       }}
-                      className="min-h-11 rounded-xl border-2 border-[#111827] bg-white px-3.5 text-xs font-bold text-[#111827]"
+                      aria-label={
+                        item.hidden
+                          ? isEn
+                            ? `Reactivate ${item.title}`
+                            : `Tayangkan Kembali ${item.title}`
+                          : isEn
+                            ? `Deactivate ${item.title}`
+                            : `Nonaktifkan ${item.title}`
+                      }
+                      title={
+                        item.hidden
+                          ? isEn
+                            ? "Reactivate"
+                            : "Tayangkan Kembali"
+                          : isEn
+                            ? "Deactivate"
+                            : "Nonaktifkan"
+                      }
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
                     >
-                      {item.hidden
-                        ? isEn
-                          ? "Reactivate"
-                          : "Tayangkan Kembali"
-                        : isEn
-                          ? "Deactivate"
-                          : "Nonaktifkan"}
+                      {item.hidden ? (
+                        <Eye className="h-4.5 w-4.5" aria-hidden="true" />
+                      ) : (
+                        <EyeOff className="h-4.5 w-4.5" aria-hidden="true" />
+                      )}
                     </button>
                     <button
                       type="button"
                       onClick={() => openEditModal(item)}
-                      className="min-h-11 rounded-xl border-2 border-[#111827] bg-[#F8FAFC] px-3.5 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                      aria-label={isEn ? `Edit Details ${item.title}` : `Edit Detail ${item.title}`}
+                      title={isEn ? "Edit Details" : "Edit Detail"}
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#DCFCE7]"
                     >
-                      {isEn ? "Edit Details" : "Edit Detail"}
+                      <Pencil className="h-4.5 w-4.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteListingTarget(item)}
-                      className="min-h-11 rounded-xl border border-[#991B1B]/60 bg-white px-3.5 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2]"
+                      aria-label={isEn ? `Delete Listing ${item.title}` : `Hapus Listing ${item.title}`}
+                      title={isEn ? "Delete Listing" : "Hapus Listing"}
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
                     >
-                      {isEn ? "Delete Listing" : "Hapus Listing"}
+                      <Trash2 className="h-4.5 w-4.5" aria-hidden="true" />
                     </button>
                   </div>
                 </li>
@@ -1391,9 +1412,15 @@ export default function ProfilPage() {
                   <button
                     type="button"
                     onClick={() => toggleSave(item.id)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-3 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2]"
+                    aria-label={
+                      isEn
+                        ? `Remove ${item.title} from saved`
+                        : `Hapus ${item.title} dari simpanan`
+                    }
+                    title={isEn ? "Remove from saved" : "Hapus dari simpanan"}
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
                   >
-                    {isEn ? "Remove" : "Hapus Simpanan"}
+                    <BookmarkX className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
               </li>

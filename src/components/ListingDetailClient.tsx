@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  BadgeCheck,
+  Bookmark,
+  Check,
+  Flag,
+  Link2,
+  MessageCircle,
+  Store,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -29,6 +38,7 @@ export function ListingDetailClient({ id }: { id: string }) {
 
   const product = products.find((p) => p.id === id);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [selectedSpot, setSelectedSpot] = useState(
     product?.codSpots[0] ?? codSpots.find((c) => c.active)?.name ?? ""
@@ -205,23 +215,25 @@ export function ListingDetailClient({ id }: { id: string }) {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {totalSlots.map((_, idx) => (
-              <button
-                key={`slot-${idx}`}
-                type="button"
-                onClick={() => setActiveSlide(idx)}
-                aria-pressed={activeSlide === idx}
-                className={`min-h-11 rounded-xl border-2 border-[#111827] px-3.5 text-xs font-bold ${
-                  activeSlide === idx
-                    ? "bg-[#15803D] text-white"
-                    : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
-                }`}
-              >
-                {isEn ? `Photo ${idx + 1}` : `Foto ${idx + 1}`}
-              </button>
-            ))}
-          </div>
+          {totalSlots.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {totalSlots.map((_, idx) => (
+                <button
+                  key={`slot-${idx}`}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  aria-pressed={activeSlide === idx}
+                  className={`min-h-11 rounded-xl border-2 border-[#111827] px-3.5 text-xs font-bold ${
+                    activeSlide === idx
+                      ? "bg-[#15803D] text-white"
+                      : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                  }`}
+                >
+                  {isEn ? `Photo ${idx + 1}` : `Foto ${idx + 1}`}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Profil Publik Penjual + Ulasan */}
           <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-5">
@@ -244,15 +256,18 @@ export function ListingDetailClient({ id }: { id: string }) {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {product.sellerVerified && (
-                  <span className="rounded-lg border border-[#15803D] bg-[#DCFCE7] px-2.5 py-1 text-xs font-extrabold text-[#14532D]">
-                    {isEn ? "KTM Verified" : "KTM Terverifikasi"}
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-[#15803D] bg-[#DCFCE7] px-2.5 py-1 text-xs font-extrabold text-[#14532D]">
+                    <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{isEn ? "KTM Verified" : "KTM Terverifikasi"}</span>
                   </span>
                 )}
                 <Link
                   href={`/penjual/${buildSellerSlug(product.sellerName, product.sellerId)}`}
-                  className="inline-flex min-h-10 items-center rounded-xl border-2 border-[#111827] bg-white px-3 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4]"
+                  aria-label={isEn ? "View seller storefront" : "Lihat etalase penjual"}
+                  title={isEn ? "View seller storefront" : "Lihat etalase penjual"}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
                 >
-                  {isEn ? "View Storefront" : "Lihat Etalase"}
+                  <Store className="h-5 w-5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -327,7 +342,7 @@ export function ListingDetailClient({ id }: { id: string }) {
               {product.description}
             </p>
 
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
               {!isSoldOut && !createdOrderCode && (
                 <a
                   href="#form-ajukan-cod"
@@ -338,72 +353,124 @@ export function ListingDetailClient({ id }: { id: string }) {
                     : `Ajukan COD Sekarang (${product.priceLabel})`}
                 </a>
               )}
-              <button
-                type="button"
-                onClick={() => toggleSave(product.id)}
-                aria-pressed={isSaved}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#111827] px-4 py-2 text-xs font-extrabold ${
-                  isSaved
-                    ? "bg-[#FACC15] text-[#111827]"
-                    : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
-                }`}
+              <div
+                role="group"
+                aria-label={isEn ? "Listing actions" : "Aksi listing"}
+                className="flex flex-wrap items-center gap-2"
               >
-                {isSaved ? (isEn ? "Saved" : "Tersimpan") : isEn ? "Save Listing" : "Simpan Listing"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const shareUrl =
-                    typeof window !== "undefined" ? window.location.href : "";
-                  const text = isEn
-                    ? `Check out "${product.title}" (${formatRupiah(product.price, "en")}) on UnilakMart: ${shareUrl}`
-                    : `Lihat "${product.title}" (${formatRupiah(product.price)}) di UnilakMart: ${shareUrl}`;
-                  window.open(
-                    `https://wa.me/?text=${encodeURIComponent(text)}`,
-                    "_blank",
-                    "noopener,noreferrer"
-                  );
-                }}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-[#111827] bg-[#DCFCE7] px-3.5 py-2 text-xs font-extrabold text-[#14532D] hover:bg-[#BBF7D0]"
-              >
-                {isEn ? "Share to WhatsApp" : "Bagikan ke WA"}
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const shareUrl =
-                    typeof window !== "undefined" ? window.location.href : "";
-                  try {
-                    await navigator.clipboard.writeText(shareUrl);
-                    showToast(
-                      isEn
-                        ? "Listing link copied to clipboard."
-                        : "Tautan barang berhasil disalin."
-                    );
-                  } catch {
-                    showToast(
-                      isEn
-                        ? "Copy the link from your browser address bar."
-                        : "Salin tautan dari bilah alamat browser."
-                    );
+                <button
+                  type="button"
+                  onClick={() => toggleSave(product.id)}
+                  aria-pressed={isSaved}
+                  aria-label={
+                    isSaved
+                      ? isEn
+                        ? "Remove from saved listings"
+                        : "Hapus dari daftar simpanan"
+                      : isEn
+                        ? "Save listing"
+                        : "Simpan listing"
                   }
-                }}
-                className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-3.5 py-2 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4]"
-              >
-                {isEn ? "Copy Link" : "Salin Link"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setReportReason("");
-                  setReportError("");
-                  setReportSent(false);
-                  setReportOpen(true);
-                }}
-                className="inline-flex min-h-11 items-center rounded-xl border border-[#991B1B]/60 bg-white px-4 py-2 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2]"
-              >
-                {isEn ? "Report Listing" : "Laporkan Listing"}
-              </button>
+                  title={
+                    isSaved
+                      ? isEn
+                        ? "Saved"
+                        : "Tersimpan"
+                      : isEn
+                        ? "Save listing"
+                        : "Simpan listing"
+                  }
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
+                    isSaved
+                      ? "bg-[#FACC15] text-[#111827]"
+                      : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                  }`}
+                >
+                  <Bookmark
+                    className="h-5 w-5"
+                    fill={isSaved ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const shareUrl =
+                      typeof window !== "undefined" ? window.location.href : "";
+                    const text = isEn
+                      ? `Check out "${product.title}" (${formatRupiah(product.price, "en")}) on UnilakMart: ${shareUrl}`
+                      : `Lihat "${product.title}" (${formatRupiah(product.price)}) di UnilakMart: ${shareUrl}`;
+                    window.open(
+                      `https://wa.me/?text=${encodeURIComponent(text)}`,
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  }}
+                  aria-label={isEn ? "Share to WhatsApp" : "Bagikan ke WhatsApp"}
+                  title={isEn ? "Share to WhatsApp" : "Bagikan ke WhatsApp"}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
+                >
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const shareUrl =
+                      typeof window !== "undefined" ? window.location.href : "";
+                    try {
+                      await navigator.clipboard.writeText(shareUrl);
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 1800);
+                      showToast(
+                        isEn
+                          ? "Listing link copied to clipboard."
+                          : "Tautan barang berhasil disalin."
+                      );
+                    } catch {
+                      showToast(
+                        isEn
+                          ? "Copy the link from your browser address bar."
+                          : "Salin tautan dari bilah alamat browser."
+                      );
+                    }
+                  }}
+                  aria-label={isEn ? "Copy listing link" : "Salin tautan barang"}
+                  title={
+                    copiedLink
+                      ? isEn
+                        ? "Link copied"
+                        : "Tautan disalin"
+                      : isEn
+                        ? "Copy link"
+                        : "Salin link"
+                  }
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
+                    copiedLink
+                      ? "bg-[#15803D] text-white"
+                      : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                  }`}
+                >
+                  {copiedLink ? (
+                    <Check className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <Link2 className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReportReason("");
+                    setReportError("");
+                    setReportSent(false);
+                    setReportOpen(true);
+                  }}
+                  aria-label={isEn ? "Report listing" : "Laporkan listing"}
+                  title={isEn ? "Report listing" : "Laporkan listing"}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] transition-transform hover:bg-[#FEF2F2] active:scale-95"
+                >
+                  <Flag className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
 
