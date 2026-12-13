@@ -141,7 +141,12 @@
   }
   html {
     @apply font-sans scroll-smooth;
-    scroll-padding-top: 4.5rem;
+    overflow-anchor: none;
+  }
+  /* Pakai scroll-margin-top di target <main> (bukan scroll-padding-top di html) agar ketikan pada input pencarian di header sticky tidak memicu auto-scroll di Chromium */
+  main,
+  main [id] {
+    scroll-margin-top: 4.5rem;
   }
   @media (max-width: 767px) {
     html {
@@ -149,8 +154,9 @@
     }
   }
   @media (min-width: 1024px) {
-    html {
-      scroll-padding-top: calc(var(--site-header-height, 66px) + 4.5rem);
+    main,
+    main [id] {
+      scroll-margin-top: calc(var(--site-header-height, 66px) + 4.5rem);
     }
   }
   h1,
