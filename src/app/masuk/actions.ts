@@ -6,10 +6,12 @@ const NEUTRAL_LOGIN_ERROR =
   "NIM/email atau kata sandi salah, atau email akun belum diverifikasi.";
 
 function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
-    /\/$/,
-    ""
-  );
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000");
+  return raw.replace(/\/$/, "");
 }
 
 export async function signInWithIdentifierAction(input: {
@@ -173,7 +175,14 @@ export async function signUpStudentAction(input: {
         return {
           ok: false,
           error:
-            "Batas pengiriman email sementara pada proyek Free tercapai. Coba lagi beberapa saat atau pasang Custom SMTP.",
+            "Batas pengiriman email sementara tercapai. Coba lagi beberapa saat lagi.",
+        };
+      }
+      if (msg.includes("sending confirmation email") || msg.includes("error sending")) {
+        return {
+          ok: false,
+          error:
+            "Gagal mengirim email konfirmasi. Periksa pengaturan SMTP atau coba beberapa saat lagi.",
         };
       }
       return { ok: false, error: error.message };

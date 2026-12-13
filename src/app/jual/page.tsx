@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { compressListingImages, type CompressedListingImage } from "@/lib/listing-images";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   CONDITIONS,
   EDITABLE_LISTING_CATEGORIES,
@@ -18,7 +20,8 @@ import {
 } from "@/lib/preview-data";
 
 export default function JualPage() {
-  const { addListing, codSpots, profile, locale } = useMarketplace();
+  const { authUserId, supabaseReady, addListing, codSpots, profile, locale } =
+    useMarketplace();
   const isEn = locale === "en";
   const activeSpots = codSpots.filter((s) => s.active);
 
@@ -154,6 +157,22 @@ export default function JualPage() {
       setSubmitting(false);
     }
   };
+
+  if (isSupabaseConfigured() && !authUserId) {
+    return (
+      <GuestAuthGate
+        title={isEn ? "Post an Item or UMKM Listing" : "Pasang Listing Barang atau UMKM"}
+        description={
+          isEn
+            ? "Sign in with your KTM-verified Unilak student account to publish textbooks, dorm essentials, or student UMKM products with 0% admin fee."
+            : "Masuk dengan akun mahasiswa Unilak terverifikasi KTM untuk menayangkan buku kuliah, perlengkapan kos, atau produk UMKM dengan 0% biaya admin."
+        }
+        nextPath="/jual"
+        loading={!supabaseReady}
+        locale={locale}
+      />
+    );
+  }
 
   return (
     <main

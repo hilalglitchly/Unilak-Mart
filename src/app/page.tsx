@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ModalDialog, ProductIllustration } from "@/components/CartoonVisuals";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   CATEGORIES,
   CONDITIONS,
@@ -251,6 +252,7 @@ function ListingCard({
 
 export default function Home() {
   const {
+    supabaseReady,
     products,
     savedIds,
     toggleSave,
@@ -323,6 +325,8 @@ export default function Home() {
 
   const activeSpots = codSpots.filter((s) => s.active);
   const visibleProducts = products.filter((p) => !p.hidden);
+  const isCatalogLoading =
+    isSupabaseConfigured() && !supabaseReady && visibleProducts.length === 0;
   const umkmSpotlight = visibleProducts.filter((p) => p.isUmkm).slice(0, 3);
 
   const openCodModal = (product: ProductItem) => {
@@ -689,17 +693,32 @@ export default function Home() {
         </div>
 
         <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
-          {umkmSpotlight.map((item) => (
-            <ListingCard
-              key={`spotlight-${item.id}`}
-              item={item}
-              compact
-              locale={locale}
-              isSaved={savedIds.includes(item.id)}
-              onToggleSave={toggleSave}
-              onOrderCod={openCodModal}
-            />
-          ))}
+          {isCatalogLoading
+            ? Array.from({ length: 3 }).map((_, idx) => (
+                <div
+                  key={`umkm-skel-${idx}`}
+                  aria-hidden="true"
+                  className="flex w-[min(82%,320px)] shrink-0 items-center gap-3 rounded-2xl border-2 border-[#111827]/30 bg-white p-3 md:w-auto"
+                >
+                  <div className="h-20 w-20 shrink-0 animate-pulse rounded-xl bg-[#DCFCE7]" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-20 animate-pulse rounded bg-[#E2E8F0]" />
+                    <div className="h-4 w-3/4 animate-pulse rounded bg-[#E2E8F0]" />
+                    <div className="h-8 w-24 animate-pulse rounded-full bg-[#F1F5F9]" />
+                  </div>
+                </div>
+              ))
+            : umkmSpotlight.map((item) => (
+                <ListingCard
+                  key={`spotlight-${item.id}`}
+                  item={item}
+                  compact
+                  locale={locale}
+                  isSaved={savedIds.includes(item.id)}
+                  onToggleSave={toggleSave}
+                  onOrderCod={openCodModal}
+                />
+              ))}
         </div>
       </section>
 
@@ -718,9 +737,13 @@ export default function Home() {
               {isEn ? "Campus Catalog" : "Katalog Kampus"}
             </h2>
             <p className="text-xs font-semibold text-[#475569] sm:text-sm">
-              {isEn
-                ? `Showing ${filteredProducts.length} student items & services`
-                : `Menampilkan ${filteredProducts.length} barang & jasa mahasiswa (Data pratinjau)`}
+              {isCatalogLoading
+                ? isEn
+                  ? "Loading Unilak campus catalog..."
+                  : "Memuat katalog kampus Unilak..."
+                : isEn
+                  ? `Showing ${filteredProducts.length} student items & services`
+                  : `Menampilkan ${filteredProducts.length} barang & jasa mahasiswa${isSupabaseConfigured() ? "" : " (Data pratinjau)"}`}
             </p>
           </div>
 
@@ -925,7 +948,27 @@ export default function Home() {
         </div>
 
         {/* Grid Produk */}
-        {filteredProducts.length === 0 ? (
+        {isCatalogLoading ? (
+          <div
+            aria-busy="true"
+            aria-label={isEn ? "Loading catalog" : "Memuat katalog"}
+            className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+          >
+            {Array.from({ length: 10 }).map((_, idx) => (
+              <div
+                key={`cat-skel-${idx}`}
+                className="overflow-hidden rounded-xl border-2 border-[#111827]/30 bg-white sm:rounded-2xl"
+              >
+                <div className="h-28 animate-pulse bg-[#DCFCE7] sm:h-32 xl:h-36" />
+                <div className="space-y-2 p-3">
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-[#E2E8F0]" />
+                  <div className="h-4 w-5/6 animate-pulse rounded bg-[#E2E8F0]" />
+                  <div className="h-3 w-2/3 animate-pulse rounded bg-[#F1F5F9]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div
             role="status"
             className="rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-8 text-center"

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
+import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   EN_ORDER_STATUS_LABELS,
   buildWhatsAppUrl,
@@ -37,8 +39,15 @@ function getStatusBadgeClass(status: OrderStatus): string {
 }
 
 export default function PesananPage() {
-  const { authUserId, orders, updateOrderStatus, addOrderReview, submitReport, locale } =
-    useMarketplace();
+  const {
+    authUserId,
+    supabaseReady,
+    orders,
+    updateOrderStatus,
+    addOrderReview,
+    submitReport,
+    locale,
+  } = useMarketplace();
   const isEn = locale === "en";
 
   const [roleView, setRoleView] = useState<"pembeli" | "penjual">("pembeli");
@@ -127,6 +136,22 @@ export default function PesananPage() {
     setRating(5);
     setReviewText("");
   };
+
+  if (isSupabaseConfigured() && !authUserId) {
+    return (
+      <GuestAuthGate
+        title={isEn ? "Campus COD Orders" : "Daftar Pesanan COD Kampus"}
+        description={
+          isEn
+            ? "Sign in with your Unilak NIM or registered email to view active COD meetups, approve incoming orders, and unlock WhatsApp contacts."
+            : "Masuk dengan NIM Unilak atau email terdaftar untuk memantau jadwal COD, menyetujui pesanan masuk, dan membuka kontak WhatsApp lawan transaksi."
+        }
+        nextPath="/pesanan"
+        loading={!supabaseReady}
+        locale={locale}
+      />
+    );
+  }
 
   return (
     <main

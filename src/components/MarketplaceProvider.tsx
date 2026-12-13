@@ -407,26 +407,41 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     setResolvedTheme(systemDark ? "dark" : "light");
   }, []);
 
-  const [products, setProducts] = useState<ProductItem[]>(SAMPLE_PRODUCTS);
-  const [myListingIds, setMyListingIds] = useState<string[]>(INITIAL_MY_LISTING_IDS);
+  const liveSupabase = isSupabaseConfigured();
+  const [products, setProducts] = useState<ProductItem[]>(() =>
+    liveSupabase ? [] : SAMPLE_PRODUCTS
+  );
+  const [myListingIds, setMyListingIds] = useState<string[]>(() =>
+    liveSupabase ? [] : INITIAL_MY_LISTING_IDS
+  );
   const [registeredNims, setRegisteredNims] = useState<string[]>(INITIAL_REGISTERED_NIMS);
-  const [savedIds, setSavedIds] = useState<string[]>(["kopi-risol-umkm"]);
+  const [savedIds, setSavedIds] = useState<string[]>(() =>
+    liveSupabase ? [] : ["kopi-risol-umkm"]
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryId>("semua");
   const [selectedFaculty, setSelectedFaculty] = useState("semua");
   const [onlySaved, setOnlySaved] = useState(false);
 
-  const [orders, setOrders] = useState<OrderItem[]>(INITIAL_ORDERS);
-  const [notifications, setNotifications] =
-    useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const [orders, setOrders] = useState<OrderItem[]>(() =>
+    liveSupabase ? [] : INITIAL_ORDERS
+  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
+    liveSupabase ? [] : INITIAL_NOTIFICATIONS
+  );
   const [profile, setProfile] = useState<UserProfile>(INITIAL_PROFILE);
-  const [ktmQueue, setKtmQueue] = useState<KtmQueueItem[]>(INITIAL_KTM_QUEUE);
-  const [reports, setReports] = useState<ReportItem[]>(INITIAL_REPORTS);
+  const [ktmQueue, setKtmQueue] = useState<KtmQueueItem[]>(() =>
+    liveSupabase ? [] : INITIAL_KTM_QUEUE
+  );
+  const [reports, setReports] = useState<ReportItem[]>(() =>
+    liveSupabase ? [] : INITIAL_REPORTS
+  );
   const [codSpots, setCodSpots] = useState<CodSpotItem[]>(INITIAL_COD_SPOTS);
   const [categoryRefs, setCategoryRefs] =
     useState<CategoryRefItem[]>(INITIAL_CATEGORY_REFS);
-  const [adminUsers, setAdminUsers] =
-    useState<AdminUserItem[]>(INITIAL_ADMIN_USERS);
+  const [adminUsers, setAdminUsers] = useState<AdminUserItem[]>(() =>
+    liveSupabase ? [] : INITIAL_ADMIN_USERS
+  );
 
   const refreshSupabaseData = useCallback(async () => {
     if (!isSupabaseConfigured()) return;
@@ -591,14 +606,13 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         }
       } else {
         setProfile(INITIAL_PROFILE);
-        setMyListingIds(INITIAL_MY_LISTING_IDS);
+        setMyListingIds([]);
         setSavedIds([]);
-        setNotifications(INITIAL_NOTIFICATIONS);
-        setOrders(INITIAL_ORDERS);
-        setKtmQueue(INITIAL_KTM_QUEUE);
-        setReports(INITIAL_REPORTS);
-        setAdminUsers(INITIAL_ADMIN_USERS);
-        setCategoryRefs(INITIAL_CATEGORY_REFS);
+        setNotifications([]);
+        setOrders([]);
+        setKtmQueue([]);
+        setReports([]);
+        setAdminUsers([]);
       }
 
       setAuthUserId(uid);
@@ -766,14 +780,13 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     } finally {
       setAuthUserId(null);
       setProfile(INITIAL_PROFILE);
-      setMyListingIds(INITIAL_MY_LISTING_IDS);
+      setMyListingIds([]);
       setSavedIds([]);
-      setNotifications(INITIAL_NOTIFICATIONS);
-      setOrders(INITIAL_ORDERS);
-      setKtmQueue(INITIAL_KTM_QUEUE);
-      setReports(INITIAL_REPORTS);
-      setAdminUsers(INITIAL_ADMIN_USERS);
-      setCategoryRefs(INITIAL_CATEGORY_REFS);
+      setNotifications([]);
+      setOrders([]);
+      setKtmQueue([]);
+      setReports([]);
+      setAdminUsers([]);
       await refreshSupabaseData();
     }
   }, [refreshSupabaseData]);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
+import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { PasswordInput } from "@/components/PasswordInput";
 import { compressListingImages, type CompressedListingImage } from "@/lib/listing-images";
@@ -628,6 +629,7 @@ function ProfilIdentityForm({
 export default function ProfilPage() {
   const {
     authUserId,
+    supabaseReady,
     signOutAccount,
     products,
     myListingIds,
@@ -841,6 +843,35 @@ export default function ProfilPage() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deleteSuccess, setDeleteSuccess] = useState(false);
+  const [deleteListingTarget, setDeleteListingTarget] = useState<ProductItem | null>(
+    null
+  );
+  const [deletingListing, setDeletingListing] = useState(false);
+
+  const handleConfirmDeleteListing = async () => {
+    if (!deleteListingTarget || deletingListing) return;
+    setDeletingListing(true);
+    setListingError("");
+    setListingMessage("");
+    try {
+      const res = await deleteMyListing(deleteListingTarget.id);
+      if (!res.ok) {
+        setListingError(
+          res.error ??
+            (isEn ? "Failed to delete listing." : "Gagal menghapus listing.")
+        );
+        return;
+      }
+      setListingMessage(
+        isEn
+          ? `Listing "${deleteListingTarget.title}" deleted.`
+          : `Listing "${deleteListingTarget.title}" dihapus.`
+      );
+      setDeleteListingTarget(null);
+    } finally {
+      setDeletingListing(false);
+    }
+  };
 
   const handleDeleteAccount = async () => {
     const res = await deleteOwnAccount();
@@ -853,6 +884,26 @@ export default function ProfilPage() {
     setDeleteError("");
     setDeleteSuccess(true);
   };
+
+  if (isSupabaseConfigured() && !authUserId) {
+    return (
+      <GuestAuthGate
+        title={
+          isEn
+            ? "Student Profile & KTM Verification"
+            : "Profil Mahasiswa & Verifikasi KTM"
+        }
+        description={
+          isEn
+            ? "Sign in with your Unilak NIM or email to upload your Student ID card for verification, manage your listings, and view saved bookmarks."
+            : "Masuk memakai NIM Unilak atau email terdaftar untuk verifikasi KTM, mengelola listing Anda, mengubah kata sandi, dan melihat simpanan."
+        }
+        nextPath="/profil"
+        loading={!supabaseReady}
+        locale={locale}
+      />
+    );
+  }
 
   return (
     <main
@@ -1235,23 +1286,7 @@ export default function ProfilPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={async () => {
-                        setListingError("");
-                        setListingMessage("");
-                        const res = await deleteMyListing(item.id);
-                        if (!res.ok) {
-                          setListingError(
-                            res.error ??
-                              (isEn ? "Failed to delete listing." : "Gagal menghapus listing.")
-                          );
-                          return;
-                        }
-                        setListingMessage(
-                          isEn
-                            ? `Listing "${item.title}" deleted.`
-                            : `Listing "${item.title}" dihapus.`
-                        );
-                      }}
+                      onClick={() => setDeleteListingTarget(item)}
                       className="min-h-11 rounded-xl border border-[#991B1B]/60 bg-white px-3.5 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2]"
                     >
                       {isEn ? "Delete Listing" : "Hapus Listing"}
@@ -1784,6 +1819,76 @@ export default function ProfilPage() {
             </>
           )}
         </div>
+      </ModalDialog>
+      {/* Dialog Konfirmasi Hapus Listing */}
+      <ModalDialog
+        open={Boolean(deleteListingTarget)}
+        onClose={() => {
+          if (!deletingListing) setDeleteListingTarget(null);
+        }}
+        titleId="judul-hapus-listing"
+        maxWidthClass="max-w-md"
+      >
+        {deleteListingTarget && (
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <h2
+                id="judul-hapus-listing"
+                className="text-lg font-extrabold text-[#111827]"
+              >
+                {isEn ? "Confirm Delete Listing" : "Konfirmasi Hapus Listing"}
+              </h2>
+              <button
+                type="button"
+                disabled={deletingListing}
+                onClick={() => setDeleteListingTarget(null)}
+                aria-label={
+                  isEn ? "Close delete listing dialog" : "Tutup dialog hapus listing"
+                }
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold disabled:opacity-60"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-xs font-medium leading-relaxed text-[#334155]">
+              {isEn ? (
+                <>
+                  Delete <strong>{deleteListingTarget.title}</strong> permanently from
+                  UnilakMart? This action cannot be undone.
+                </>
+              ) : (
+                <>
+                  Hapus <strong>{deleteListingTarget.title}</strong> secara permanen dari
+                  UnilakMart? Tindakan ini tidak dapat dibatalkan.
+                </>
+              )}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deletingListing}
+                onClick={() => setDeleteListingTarget(null)}
+                className="min-h-11 rounded-xl border-2 border-[#111827] bg-white px-4 text-xs font-bold text-[#111827] disabled:opacity-60"
+              >
+                {isEn ? "Cancel" : "Batal"}
+              </button>
+              <button
+                type="button"
+                disabled={deletingListing}
+                onClick={() => void handleConfirmDeleteListing()}
+                className="min-h-11 rounded-full border-2 border-[#111827] bg-[#991B1B] px-5 text-xs font-bold text-white hover:bg-[#7F1D1D] disabled:opacity-60"
+              >
+                {deletingListing
+                  ? isEn
+                    ? "Deleting..."
+                    : "Menghapus..."
+                  : isEn
+                    ? "Yes, Delete Listing"
+                    : "Ya, Hapus Listing"}
+              </button>
+            </div>
+          </div>
+        )}
       </ModalDialog>
     </main>
   );

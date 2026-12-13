@@ -1,5 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { resolveSafeRedirectPath } from "@/lib/auth-redirect";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -8,9 +9,7 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const code = searchParams.get("code");
   const flow = searchParams.get("flow");
-  const rawNext = searchParams.get("next") ?? "/profil";
-  const next =
-    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/profil";
+  const next = resolveSafeRedirectPath(searchParams.get("next"), "/profil");
 
   const parsedNext = new URL(next, request.url);
   const redirectTo = request.nextUrl.clone();
