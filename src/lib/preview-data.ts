@@ -224,11 +224,12 @@ export const FACULTIES = [
   "Fasilkom",
   "FT",
   "FEB",
-  "FKIP",
+  "Fadiksi",
   "Fahutsains",
   "FIB",
   "FH",
   "Faperta",
+  "FIA",
   "Pascasarjana",
 ] as const;
 
@@ -237,12 +238,14 @@ export const FACULTY_FULL_LABELS: Record<string, string> = {
   FT: "Fakultas Teknik",
   Teknik: "Fakultas Teknik",
   FEB: "Fakultas Ekonomi dan Bisnis",
-  FKIP: "Fakultas Keguruan dan Ilmu Pendidikan",
+  Fadiksi: "Fakultas Pendidikan dan Vokasi",
+  FKIP: "Fakultas Pendidikan dan Vokasi",
   Fahutsains: "Fakultas Kehutanan dan Sains",
   Kehutanan: "Fakultas Kehutanan dan Sains",
   FIB: "Fakultas Ilmu Budaya",
   FH: "Fakultas Hukum",
   Faperta: "Fakultas Pertanian",
+  FIA: "Fakultas Ilmu Administrasi",
   Pascasarjana: "Sekolah Pascasarjana",
 };
 
@@ -258,14 +261,18 @@ const FACULTY_ALIASES: Record<string, string> = {
   "fakultas ilmu komputer": "Fasilkom",
   feb: "FEB",
   "fakultas ekonomi dan bisnis": "FEB",
-  fkip: "FKIP",
-  "fakultas keguruan dan ilmu pendidikan": "FKIP",
+  fkip: "Fadiksi",
+  fadiksi: "Fadiksi",
+  "fakultas keguruan dan ilmu pendidikan": "Fadiksi",
+  "fakultas pendidikan dan vokasi": "Fadiksi",
   fib: "FIB",
   "fakultas ilmu budaya": "FIB",
   fh: "FH",
   "fakultas hukum": "FH",
   faperta: "Faperta",
   "fakultas pertanian": "Faperta",
+  fia: "FIA",
+  "fakultas ilmu administrasi": "FIA",
   pascasarjana: "Pascasarjana",
   "sekolah pascasarjana": "Pascasarjana",
 };
@@ -279,6 +286,104 @@ export function normalizeFacultyCode(raw?: string | null): string {
 export function getFacultyFullName(code?: string | null): string {
   const normalized = normalizeFacultyCode(code);
   return FACULTY_FULL_LABELS[normalized] ?? normalized;
+}
+
+export type PriceRangeFilter = "semua" | "under50" | "under200" | "over200";
+
+export function matchesPriceFilter(
+  price: number,
+  filter: PriceRangeFilter
+): boolean {
+  if (filter === "under50") return price <= 50000;
+  if (filter === "under200") return price <= 200000;
+  if (filter === "over200") return price > 200000;
+  return true;
+}
+
+export function isOptimizableImageUrl(src?: string | null): boolean {
+  if (!src) return false;
+  try {
+    const parsed = new URL(src);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname.endsWith(".supabase.co") &&
+      parsed.pathname.startsWith("/storage/v1/object/public/")
+    );
+  } catch {
+    return false;
+  }
+}
+
+export interface CatalogQueryState {
+  q: string;
+  kat: CategoryId;
+  fak: string;
+  kondisi: "semua" | ItemCondition;
+  urut: SortOption;
+  harga: PriceRangeFilter;
+  simpan: boolean;
+}
+
+export function parseCatalogQuery(search: string): Partial<CatalogQueryState> {
+  const params = new URLSearchParams(search);
+  const parsed: Partial<CatalogQueryState> = {};
+
+  const q = params.get("q");
+  if (q !== null) parsed.q = q;
+
+  const kat = params.get("kat");
+  if (kat && CATEGORIES.some((c) => c.id === kat)) {
+    parsed.kat = kat as CategoryId;
+  }
+
+  const fak = params.get("fak");
+  if (fak) {
+    const normalized = normalizeFacultyCode(fak);
+    if ((FACULTIES as readonly string[]).includes(normalized)) {
+      parsed.fak = normalized;
+    }
+  }
+
+  const kondisi = params.get("kondisi");
+  if (kondisi && (CONDITIONS as readonly string[]).includes(kondisi)) {
+    parsed.kondisi = kondisi as ItemCondition;
+  }
+
+  const urut = params.get("urut");
+  if (urut === "terbaru" || urut === "termurah" || urut === "termahal") {
+    parsed.urut = urut;
+  }
+
+  const harga = params.get("harga");
+  if (
+    harga === "semua" ||
+    harga === "under50" ||
+    harga === "under200" ||
+    harga === "over200"
+  ) {
+    parsed.harga = harga;
+  }
+
+  if (params.get("simpan") === "1") {
+    parsed.simpan = true;
+  }
+
+  return parsed;
+}
+
+export function buildCatalogQuery(state: CatalogQueryState): string {
+  const params = new URLSearchParams();
+  const qTrim = state.q.trim();
+  if (qTrim) params.set("q", qTrim);
+  if (state.kat !== "semua") params.set("kat", state.kat);
+  if (state.fak !== "semua") params.set("fak", state.fak);
+  if (state.kondisi !== "semua") params.set("kondisi", state.kondisi);
+  if (state.urut !== "terbaru") params.set("urut", state.urut);
+  if (state.harga !== "semua") params.set("harga", state.harga);
+  if (state.simpan) params.set("simpan", "1");
+
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
 }
 
 export const CONDITIONS: ItemCondition[] = [
@@ -554,7 +659,7 @@ export const SAMPLE_PRODUCTS: ProductItem[] = [
     condition: "Bekas Layak Pakai",
     stock: 1,
     codSpots: ["GOR Kampus Unilak", "Taman Danau Unilak"],
-    faculty: "FKIP",
+    faculty: "Fadiksi",
     sellerName: "Penjual FKIP #05",
     sellerProdi: "Pendidikan Bahasa",
     sellerVerified: true,
@@ -687,7 +792,7 @@ export const SAMPLE_PRODUCTS: ProductItem[] = [
     stock: 25,
     alwaysAvailable: true,
     codSpots: ["Kantin Utama Unilak", "GOR Kampus Unilak", "Perpustakaan Pusat Unilak"],
-    faculty: "FKIP",
+    faculty: "Fadiksi",
     sellerName: "Dapur Mentai FKIP",
     sellerProdi: "Pendidikan Biologi",
     sellerVerified: true,

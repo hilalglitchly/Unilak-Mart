@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag } from "lucide-react";
+import { Flag, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ModalDialog, WhatsAppIcon } from "@/components/CartoonVisuals";
@@ -670,9 +670,9 @@ export default function PesananPage() {
             type="button"
             onClick={() => setCancelTarget(null)}
             aria-label={isEn ? "Close cancel order dialog" : "Tutup dialog batal pesanan"}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827]"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -746,9 +746,9 @@ export default function PesananPage() {
             type="button"
             onClick={() => setReviewTarget(null)}
             aria-label={isEn ? "Close review dialog" : "Tutup dialog ulasan"}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827]"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 

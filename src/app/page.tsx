@@ -14,12 +14,17 @@ import {
   EN_CONDITION_LABELS,
   EN_KTM_STATUS_LABELS,
   FACULTIES,
+  buildCatalogQuery,
   formatRupiah,
   getDisplayLabel,
   getFacultyFullName,
+  isOptimizableImageUrl,
+  matchesPriceFilter,
   normalizeFacultyCode,
+  parseCatalogQuery,
   type CategoryId,
   type ItemCondition,
+  type PriceRangeFilter,
   type ProductItem,
   type SortOption,
 } from "@/lib/preview-data";
@@ -61,11 +66,12 @@ function ListingCard({
         >
           {item.uploadedImages && item.uploadedImages[0] ? (
             <Image
-              unoptimized
+              unoptimized={!isOptimizableImageUrl(item.uploadedImages[0])}
               src={item.uploadedImages[0]}
               alt={isEn ? `Photo of ${item.title}` : `Foto ${item.title}`}
               width={96}
               height={96}
+              sizes="80px"
               className="h-full w-full object-cover"
             />
           ) : (
@@ -178,11 +184,12 @@ function ListingCard({
           <div className="flex h-full w-full items-center justify-center">
             {item.uploadedImages && item.uploadedImages[0] ? (
               <Image
-                unoptimized
+                unoptimized={!isOptimizableImageUrl(item.uploadedImages[0])}
                 src={item.uploadedImages[0]}
                 alt={isEn ? `Photo of ${item.title}` : `Foto ${item.title}`}
                 width={360}
                 height={240}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -279,11 +286,60 @@ export default function Home() {
 
   const CATALOG_PAGE_SIZE = 20;
   const [selectedCondition, setSelectedCondition] = useState<"semua" | ItemCondition>("semua");
+  const [priceFilter, setPriceFilter] = useState<PriceRangeFilter>("semua");
   const [sortBy, setSortBy] = useState<SortOption>("terbaru");
   const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [urlHydrated, setUrlHydrated] = useState(false);
   const stickyCatRef = useRef<HTMLDivElement>(null);
   const katalogGridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const parsed = parseCatalogQuery(window.location.search);
+      if (parsed.q !== undefined) setSearchQuery(parsed.q);
+      if (parsed.kat !== undefined) setActiveCategory(parsed.kat);
+      if (parsed.fak !== undefined) setSelectedFaculty(parsed.fak);
+      if (parsed.kondisi !== undefined) setSelectedCondition(parsed.kondisi);
+      if (parsed.urut !== undefined) setSortBy(parsed.urut);
+      if (parsed.harga !== undefined) setPriceFilter(parsed.harga);
+      if (parsed.simpan !== undefined) setOnlySaved(parsed.simpan);
+      setUrlHydrated(true);
+    };
+
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, [setActiveCategory, setOnlySaved, setSearchQuery, setSelectedFaculty]);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    const nextSearch = buildCatalogQuery({
+      q: searchQuery,
+      kat: activeCategory,
+      fak: selectedFaculty,
+      kondisi: selectedCondition,
+      urut: sortBy,
+      harga: priceFilter,
+      simpan: onlySaved,
+    });
+    if (window.location.search !== nextSearch) {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${nextSearch}${window.location.hash}`
+      );
+    }
+  }, [
+    urlHydrated,
+    searchQuery,
+    activeCategory,
+    selectedFaculty,
+    selectedCondition,
+    sortBy,
+    priceFilter,
+    onlySaved,
+  ]);
 
   useEffect(() => {
     const el = stickyCatRef.current;
@@ -332,6 +388,7 @@ export default function Home() {
   const activeDrawerFilterCount =
     (selectedFaculty !== "semua" ? 1 : 0) +
     (selectedCondition !== "semua" ? 1 : 0) +
+    (priceFilter !== "semua" ? 1 : 0) +
     (onlySaved ? 1 : 0);
 
   const activeSpots = codSpots.filter((s) => s.active);
@@ -439,6 +496,7 @@ export default function Home() {
     setActiveCategory("semua");
     setSelectedFaculty("semua");
     setSelectedCondition("semua");
+    setPriceFilter("semua");
     setSortBy("terbaru");
     setOnlySaved(false);
     setVisibleCount(CATALOG_PAGE_SIZE);
@@ -472,12 +530,15 @@ export default function Home() {
       const matchesCondition =
         selectedCondition === "semua" || item.condition === selectedCondition;
 
+      const matchesPrice = matchesPriceFilter(item.price, priceFilter);
+
       const matchesSaved = !onlySaved || savedIds.includes(item.id);
       return (
         matchesSearch &&
         matchesCategory &&
         matchesFaculty &&
         matchesCondition &&
+        matchesPrice &&
         matchesSaved
       );
     })
@@ -491,6 +552,7 @@ export default function Home() {
     activeCategory !== "semua" ||
     selectedFaculty !== "semua" ||
     selectedCondition !== "semua" ||
+    priceFilter !== "semua" ||
     searchQuery.trim() !== "" ||
     onlySaved;
 
@@ -878,7 +940,7 @@ export default function Home() {
 
           <div
             id="panel-filter-lanjut"
-            className="hidden grid-cols-1 gap-3 sm:grid sm:grid-cols-4 sm:items-end"
+            className="hidden grid-cols-1 gap-3 sm:grid sm:grid-cols-2 sm:items-end lg:grid-cols-5"
           >
             <div>
               <label
@@ -927,6 +989,29 @@ export default function Home() {
                     {isEn ? EN_CONDITION_LABELS[cond] : cond}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-harga"
+                className="block text-xs font-bold text-[#334155]"
+              >
+                {isEn ? "Price Range" : "Rentang Harga"}
+              </label>
+              <select
+                id="filter-harga"
+                value={priceFilter}
+                onChange={(e) => {
+                  setPriceFilter(e.target.value as PriceRangeFilter);
+                  setVisibleCount(CATALOG_PAGE_SIZE);
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827] sm:text-sm"
+              >
+                <option value="semua">{isEn ? "All Prices" : "Semua Harga"}</option>
+                <option value="under50">{isEn ? "Up to Rp 50,000" : "≤ Rp 50.000"}</option>
+                <option value="under200">{isEn ? "Up to Rp 200,000" : "≤ Rp 200.000"}</option>
+                <option value="over200">{isEn ? "Above Rp 200,000" : "> Rp 200.000"}</option>
               </select>
             </div>
 
@@ -1232,6 +1317,29 @@ export default function Home() {
                     {isEn ? EN_CONDITION_LABELS[cond] : cond}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="drawer-filter-harga"
+                className="block text-xs font-extrabold text-[#111827]"
+              >
+                {isEn ? "Price Range" : "Rentang Harga"}
+              </label>
+              <select
+                id="drawer-filter-harga"
+                value={priceFilter}
+                onChange={(e) => {
+                  setPriceFilter(e.target.value as PriceRangeFilter);
+                  setVisibleCount(CATALOG_PAGE_SIZE);
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827]"
+              >
+                <option value="semua">{isEn ? "All Prices" : "Semua Harga"}</option>
+                <option value="under50">{isEn ? "Up to Rp 50,000" : "≤ Rp 50.000"}</option>
+                <option value="under200">{isEn ? "Up to Rp 200,000" : "≤ Rp 200.000"}</option>
+                <option value="over200">{isEn ? "Above Rp 200,000" : "> Rp 200.000"}</option>
               </select>
             </div>
 

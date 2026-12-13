@@ -12,6 +12,7 @@ import {
   formatRupiah,
   getDisplayLabel,
   getFacultyFullName,
+  isOptimizableImageUrl,
 } from "@/lib/preview-data";
 
 export interface SellerStorefrontSummary {
@@ -353,11 +354,12 @@ export function SellerStorefrontClient({
 
                     {item.uploadedImages && item.uploadedImages[0] ? (
                       <Image
-                        unoptimized
+                        unoptimized={!isOptimizableImageUrl(item.uploadedImages[0])}
                         src={item.uploadedImages[0]}
                         alt={item.title}
                         width={360}
                         height={270}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         className="h-full w-full object-cover"
                       />
                     ) : (

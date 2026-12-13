@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkX, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { BookmarkX, Eye, EyeOff, Pencil, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -1456,9 +1456,9 @@ export default function ProfilPage() {
                 type="button"
                 onClick={closeEditModal}
                 aria-label={isEn ? "Close edit listing dialog" : "Tutup dialog edit listing"}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827]"
               >
-                ✕
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -1802,9 +1802,9 @@ export default function ProfilPage() {
             type="button"
             onClick={() => setDeleteModalOpen(false)}
             aria-label={isEn ? "Close delete account dialog" : "Tutup dialog hapus akun"}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827]"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -1882,9 +1882,9 @@ export default function ProfilPage() {
                 aria-label={
                   isEn ? "Close delete listing dialog" : "Tutup dialog hapus listing"
                 }
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold disabled:opacity-60"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] disabled:opacity-60"
               >
-                ✕
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
             <p className="text-xs font-medium leading-relaxed text-[#334155]">

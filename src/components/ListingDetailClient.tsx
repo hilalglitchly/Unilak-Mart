@@ -20,6 +20,8 @@ import {
   formatRupiah,
   getDisplayLabel,
   getFacultyFullName,
+  isOptimizableImageUrl,
+  normalizeFacultyCode,
 } from "@/lib/preview-data";
 
 export function ListingDetailClient({ id }: { id: string }) {
@@ -186,7 +188,8 @@ export function ListingDetailClient({ id }: { id: string }) {
 
             {product.uploadedImages && product.uploadedImages[activeSlide] ? (
               <Image
-                unoptimized
+                unoptimized={!isOptimizableImageUrl(product.uploadedImages[activeSlide])}
+                priority={activeSlide === 0}
                 src={product.uploadedImages[activeSlide]}
                 alt={
                   isEn
@@ -195,6 +198,7 @@ export function ListingDetailClient({ id }: { id: string }) {
                 }
                 width={540}
                 height={405}
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="h-full w-full rounded-xl object-contain"
               />
             ) : (
@@ -634,6 +638,83 @@ export function ListingDetailClient({ id }: { id: string }) {
           </div>
         </section>
       </div>
+
+      {/* Barang Serupa */}
+      {(() => {
+        const relatedProducts = products
+          .filter((item) => !item.hidden && item.id !== product.id)
+          .sort((a, b) => {
+            const aScore =
+              (a.category === product.category ? 2 : 0) +
+              (normalizeFacultyCode(a.faculty) === normalizeFacultyCode(product.faculty) ? 1 : 0);
+            const bScore =
+              (b.category === product.category ? 2 : 0) +
+              (normalizeFacultyCode(b.faculty) === normalizeFacultyCode(product.faculty) ? 1 : 0);
+            return bScore - aScore;
+          })
+          .slice(0, 4);
+        if (relatedProducts.length === 0) return null;
+        return (
+          <section aria-labelledby="judul-barang-serupa" className="space-y-4 pt-2">
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="judul-barang-serupa"
+                className="text-lg font-extrabold text-[#111827] sm:text-xl"
+              >
+                {isEn ? "Similar Listings" : "Barang Serupa"}
+              </h2>
+              <Link
+                href={`/?kat=${product.category}#katalog`}
+                className="text-xs font-extrabold text-[#15803D] hover:underline sm:text-sm"
+              >
+                {isEn ? "View category" : "Lihat kategori ini"}
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {relatedProducts.map((rel) => (
+                <article
+                  key={rel.id}
+                  className="listing-card-shell flex flex-col overflow-hidden rounded-2xl border-2 border-[#111827] bg-white transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#111827]"
+                >
+                  <div
+                    className={`relative flex h-32 items-center justify-center overflow-hidden border-b-2 border-[#111827] sm:h-36 ${
+                      rel.uploadedImages && rel.uploadedImages[0] ? "p-0" : "p-3"
+                    } ${rel.cardBg}`}
+                  >
+                    {rel.uploadedImages && rel.uploadedImages[0] ? (
+                      <Image
+                        unoptimized={!isOptimizableImageUrl(rel.uploadedImages[0])}
+                        src={rel.uploadedImages[0]}
+                        alt={rel.title}
+                        width={360}
+                        height={240}
+                        sizes="(max-width: 640px) 50vw, 25vw"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <ProductIllustration type={rel.illustration} className="h-20 w-28" />
+                    )}
+                  </div>
+                  <div className="space-y-1 p-3">
+                    <p className="text-sm font-extrabold text-[#15803D]">
+                      {formatRupiah(rel.price, locale)}
+                    </p>
+                    <h3 className="line-clamp-2 text-xs font-extrabold leading-snug text-[#111827] sm:text-sm">
+                      <Link href={`/listing/${rel.id}`} className="card-link hover:underline">
+                        {rel.title}
+                      </Link>
+                    </h3>
+                    <p className="truncate text-[11px] font-medium text-[#475569]">
+                      {isEn ? EN_CONDITION_LABELS[rel.condition] : rel.condition} •{" "}
+                      {normalizeFacultyCode(rel.faculty)}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Modal Lapor Pelanggaran FR-16 */}
       <ModalDialog

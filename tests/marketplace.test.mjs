@@ -8,13 +8,17 @@ import {
   FACULTIES,
   INITIAL_COD_SPOTS,
   SAMPLE_PRODUCTS,
+  buildCatalogQuery,
   buildSellerSlug,
   buildWhatsAppUrl,
   extractListingPhotoPaths,
   formatRupiah,
   getDisplayLabel,
   getFacultyFullName,
+  isOptimizableImageUrl,
+  matchesPriceFilter,
   normalizeFacultyCode,
+  parseCatalogQuery,
 } from "../src/lib/preview-data.ts";
 import { runMarketplaceMaintenance } from "../src/lib/marketplace-maintenance.ts";
 import { resolveSafeRedirectPath } from "../src/lib/auth-redirect.ts";
@@ -181,17 +185,60 @@ test("extractListingPhotoPaths extracts deduplicated storage paths and ignores n
   assert.deepEqual(paths, ["uid-1/buku-1.jpg"]);
 });
 
-test("faculty helpers normalize legacy names, include Pascasarjana, and resolve full labels", () => {
+test("faculty helpers normalize legacy names, include FIA/Fadiksi/Pascasarjana, and resolve full labels", () => {
   assert.ok(FACULTIES.includes("FT"));
   assert.ok(FACULTIES.includes("Fahutsains"));
+  assert.ok(FACULTIES.includes("Fadiksi"));
+  assert.ok(FACULTIES.includes("FIA"));
   assert.ok(FACULTIES.includes("Pascasarjana"));
   assert.ok(!FACULTIES.includes("Teknik"));
   assert.ok(!FACULTIES.includes("Kehutanan"));
+  assert.ok(!FACULTIES.includes("FKIP"));
   assert.equal(normalizeFacultyCode("Teknik"), "FT");
   assert.equal(normalizeFacultyCode("Kehutanan"), "Fahutsains");
+  assert.equal(normalizeFacultyCode("FKIP"), "Fadiksi");
   assert.equal(getFacultyFullName("FT"), "Fakultas Teknik");
-  assert.equal(getFacultyFullName("Teknik"), "Fakultas Teknik");
   assert.equal(getFacultyFullName("Fahutsains"), "Fakultas Kehutanan dan Sains");
-  assert.equal(getFacultyFullName("Kehutanan"), "Fakultas Kehutanan dan Sains");
+  assert.equal(getFacultyFullName("Fadiksi"), "Fakultas Pendidikan dan Vokasi");
+  assert.equal(getFacultyFullName("FIA"), "Fakultas Ilmu Administrasi");
   assert.equal(getFacultyFullName("Pascasarjana"), "Sekolah Pascasarjana");
+});
+
+test("catalog URL query helpers, price filter, and image optimizer check work cleanly", () => {
+  const qs = buildCatalogQuery({
+    q: "laptop",
+    kat: "elektronik",
+    fak: "FT",
+    kondisi: "Bekas Seperti Baru",
+    urut: "termurah",
+    harga: "under200",
+    simpan: true,
+  });
+  const parsed = parseCatalogQuery(qs);
+  assert.equal(parsed.q, "laptop");
+  assert.equal(parsed.kat, "elektronik");
+  assert.equal(parsed.fak, "FT");
+  assert.equal(parsed.kondisi, "Bekas Seperti Baru");
+  assert.equal(parsed.urut, "termurah");
+  assert.equal(parsed.harga, "under200");
+  assert.equal(parsed.simpan, true);
+
+  const legacy = parseCatalogQuery("?fak=Kehutanan&kat=invalid&harga=bad");
+  assert.equal(legacy.fak, "Fahutsains");
+  assert.equal(legacy.kat, undefined);
+  assert.equal(legacy.harga, undefined);
+
+  assert.equal(matchesPriceFilter(45000, "under50"), true);
+  assert.equal(matchesPriceFilter(75000, "under50"), false);
+  assert.equal(matchesPriceFilter(200000, "under200"), true);
+  assert.equal(matchesPriceFilter(250000, "over200"), true);
+
+  assert.equal(
+    isOptimizableImageUrl(
+      "https://znvlsajlesuwlcswuqzk.supabase.co/storage/v1/object/public/listing-photos/a.jpg"
+    ),
+    true
+  );
+  assert.equal(isOptimizableImageUrl("data:image/jpeg;base64,/9j/4AAQ"), false);
+  assert.equal(isOptimizableImageUrl("https://evil.example/a.jpg"), false);
 });
