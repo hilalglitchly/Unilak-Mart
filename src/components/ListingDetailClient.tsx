@@ -19,6 +19,7 @@ export function ListingDetailClient({ id }: { id: string }) {
     products,
     savedIds,
     toggleSave,
+    showToast,
     codSpots,
     createOrder,
     submitReport,
@@ -348,6 +349,48 @@ export function ListingDetailClient({ id }: { id: string }) {
                 }`}
               >
                 {isSaved ? (isEn ? "Saved" : "Tersimpan") : isEn ? "Save Listing" : "Simpan Listing"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const shareUrl =
+                    typeof window !== "undefined" ? window.location.href : "";
+                  const text = isEn
+                    ? `Check out "${product.title}" (${formatRupiah(product.price, "en")}) on UnilakMart: ${shareUrl}`
+                    : `Lihat "${product.title}" (${formatRupiah(product.price)}) di UnilakMart: ${shareUrl}`;
+                  window.open(
+                    `https://wa.me/?text=${encodeURIComponent(text)}`,
+                    "_blank",
+                    "noopener,noreferrer"
+                  );
+                }}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-[#111827] bg-[#DCFCE7] px-3.5 py-2 text-xs font-extrabold text-[#14532D] hover:bg-[#BBF7D0]"
+              >
+                {isEn ? "Share to WhatsApp" : "Bagikan ke WA"}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const shareUrl =
+                    typeof window !== "undefined" ? window.location.href : "";
+                  try {
+                    await navigator.clipboard.writeText(shareUrl);
+                    showToast(
+                      isEn
+                        ? "Listing link copied to clipboard."
+                        : "Tautan barang berhasil disalin."
+                    );
+                  } catch {
+                    showToast(
+                      isEn
+                        ? "Copy the link from your browser address bar."
+                        : "Salin tautan dari bilah alamat browser."
+                    );
+                  }
+                }}
+                className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-3.5 py-2 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4]"
+              >
+                {isEn ? "Copy Link" : "Salin Link"}
               </button>
               <button
                 type="button"

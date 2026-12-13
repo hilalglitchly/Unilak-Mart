@@ -27,7 +27,7 @@ export function SellerStorefrontClient({
   slug: string;
   initialSeller: SellerStorefrontSummary | null;
 }) {
-  const { products, savedIds, toggleSave, locale } = useMarketplace();
+  const { products, savedIds, toggleSave, showToast, locale } = useMarketplace();
   const isEn = locale === "en";
   const normalizedSlug = slug.trim().toLowerCase();
 
@@ -169,11 +169,57 @@ export function SellerStorefrontClient({
           </div>
         </div>
 
-        <p className="mt-4 border-t border-[#111827]/15 pt-3 text-xs font-medium text-[#334155]">
-          {isEn
-            ? "Direct cash COD at official Unilak campus spots with 0% admin fee. Seller WhatsApp unlocks automatically after your COD order is approved."
-            : "Transaksi COD tunai langsung di titik kampus Unilak dengan 0% biaya admin. Nomor WhatsApp penjual terbuka otomatis setelah pesanan COD disetujui."}
-        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#111827]/15 pt-3">
+          <p className="text-xs font-medium text-[#334155]">
+            {isEn
+              ? "Direct cash COD at official Unilak campus spots with 0% admin fee. Seller WhatsApp unlocks automatically after your COD order is approved."
+              : "Transaksi COD tunai langsung di titik kampus Unilak dengan 0% biaya admin. Nomor WhatsApp penjual terbuka otomatis setelah pesanan COD disetujui."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const shareUrl =
+                  typeof window !== "undefined" ? window.location.href : "";
+                const text = isEn
+                  ? `Visit ${seller.name}'s storefront on UnilakMart: ${shareUrl}`
+                  : `Lihat etalase ${seller.name} di UnilakMart: ${shareUrl}`;
+                window.open(
+                  `https://wa.me/?text=${encodeURIComponent(text)}`,
+                  "_blank",
+                  "noopener,noreferrer"
+                );
+              }}
+              className="inline-flex min-h-10 items-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] px-3.5 text-xs font-extrabold text-[#14532D] hover:bg-[#BBF7D0]"
+            >
+              {isEn ? "Share Storefront to WA" : "Bagikan Etalase ke WA"}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                const shareUrl =
+                  typeof window !== "undefined" ? window.location.href : "";
+                try {
+                  await navigator.clipboard.writeText(shareUrl);
+                  showToast(
+                    isEn
+                      ? "Storefront link copied."
+                      : "Tautan etalase berhasil disalin."
+                  );
+                } catch {
+                  showToast(
+                    isEn
+                      ? "Copy the link from your browser address bar."
+                      : "Salin tautan dari bilah alamat browser."
+                  );
+                }
+              }}
+              className="inline-flex min-h-10 items-center rounded-xl border-2 border-[#111827] bg-white px-3.5 text-xs font-extrabold text-[#111827] hover:bg-[#FEF9C3]"
+            >
+              {isEn ? "Copy Link" : "Salin Link"}
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* Daftar Listing Aktif Penjual */}

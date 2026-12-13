@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -277,6 +278,8 @@ interface MarketplaceContextValue {
   themePreference: "system" | "light" | "dark";
   toggleTheme: () => void;
   resetThemeToSystem: () => void;
+  toastMessage: string | null;
+  showToast: (message: string) => void;
 }
 
 const MarketplaceContext = createContext<MarketplaceContextValue | null>(null);
@@ -422,6 +425,27 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const [activeCategory, setActiveCategory] = useState<CategoryId>("semua");
   const [selectedFaculty, setSelectedFaculty] = useState("semua");
   const [onlySaved, setOnlySaved] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 2600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const [orders, setOrders] = useState<OrderItem[]>(() =>
     liveSupabase ? [] : INITIAL_ORDERS
@@ -795,6 +819,15 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     const currentlySaved = savedIds.includes(id);
     setSavedIds((prev) =>
       currentlySaved ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+    showToast(
+      currentlySaved
+        ? locale === "en"
+          ? "Removed from saved listings."
+          : "Dihapus dari daftar simpanan."
+        : locale === "en"
+          ? "Saved to your bookmarks."
+          : "Disimpan ke daftar simpanan."
     );
 
     if (authUserId && isSupabaseConfigured()) {
@@ -2075,6 +2108,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     themePreference,
     toggleTheme,
     resetThemeToSystem,
+    toastMessage,
+    showToast,
   };
 
   return (

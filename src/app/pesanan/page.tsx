@@ -51,6 +51,10 @@ export default function PesananPage() {
   const isEn = locale === "en";
 
   const [roleView, setRoleView] = useState<"pembeli" | "penjual">("pembeli");
+  const [statusFilter, setStatusFilter] = useState<
+    "semua" | "Menunggu" | "Dijadwalkan" | "Sudah Diserahkan" | "Selesai" | "Batal"
+  >("semua");
+  const [orderSearch, setOrderSearch] = useState("");
   const [actionError, setActionError] = useState("");
   const [actionNotice, setActionNotice] = useState("");
   const [cancelTarget, setCancelTarget] = useState<OrderItem | null>(null);
@@ -68,6 +72,65 @@ export default function PesananPage() {
           : o.sellerId === authUserId
       )
     : orders;
+
+  const matchesStatusFilter = (
+    status: OrderStatus,
+    filter: typeof statusFilter
+  ) => {
+    if (filter === "semua") return true;
+    if (filter === "Batal") {
+      return status === "Dibatalkan" || status === "Kedaluwarsa";
+    }
+    return status === filter;
+  };
+
+  const normalizedOrderQuery = orderSearch.trim().toLowerCase();
+  const filteredOrders = visibleOrders.filter((order) => {
+    if (!matchesStatusFilter(order.status, statusFilter)) return false;
+    if (!normalizedOrderQuery) return true;
+    return (
+      order.code.toLowerCase().includes(normalizedOrderQuery) ||
+      order.productTitle.toLowerCase().includes(normalizedOrderQuery) ||
+      order.codSpot.toLowerCase().includes(normalizedOrderQuery) ||
+      order.sellerLabel.toLowerCase().includes(normalizedOrderQuery) ||
+      order.buyerLabel.toLowerCase().includes(normalizedOrderQuery)
+    );
+  });
+
+  const statusChips: Array<{
+    id: typeof statusFilter;
+    label: string;
+    count: number;
+  }> = [
+    { id: "semua", label: isEn ? "All" : "Semua", count: visibleOrders.length },
+    {
+      id: "Menunggu",
+      label: isEn ? "Pending" : "Menunggu",
+      count: visibleOrders.filter((o) => o.status === "Menunggu").length,
+    },
+    {
+      id: "Dijadwalkan",
+      label: isEn ? "Scheduled" : "Dijadwalkan",
+      count: visibleOrders.filter((o) => o.status === "Dijadwalkan").length,
+    },
+    {
+      id: "Sudah Diserahkan",
+      label: isEn ? "Handed Over" : "Diserahkan",
+      count: visibleOrders.filter((o) => o.status === "Sudah Diserahkan").length,
+    },
+    {
+      id: "Selesai",
+      label: isEn ? "Completed" : "Selesai",
+      count: visibleOrders.filter((o) => o.status === "Selesai").length,
+    },
+    {
+      id: "Batal",
+      label: isEn ? "Cancelled / Expired" : "Batal / Kedaluwarsa",
+      count: visibleOrders.filter(
+        (o) => o.status === "Dibatalkan" || o.status === "Kedaluwarsa"
+      ).length,
+    },
+  ];
 
   const runOrderTransition = async (
     orderId: string,
@@ -264,8 +327,92 @@ export default function PesananPage() {
           </Link>
         </div>
       ) : (
-        <ul className="space-y-4">
-          {visibleOrders.map((order) => {
+        <div className="space-y-4">
+          {/* Filter Status & Pencarian Pesanan */}
+          <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <label htmlFor="cari-pesanan" className="sr-only">
+                {isEn
+                  ? "Search by order code, item, or COD spot"
+                  : "Cari kode COD, nama barang, atau titik COD"}
+              </label>
+              <input
+                id="cari-pesanan"
+                type="search"
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                placeholder={
+                  isEn
+                    ? "Search order code, item title, or COD spot..."
+                    : "Cari kode pesanan, nama barang, atau titik COD..."
+                }
+                className="min-h-11 flex-1 rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-medium text-[#111827] sm:text-sm"
+              />
+              {(statusFilter !== "semua" || orderSearch.trim()) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter("semua");
+                    setOrderSearch("");
+                  }}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-4 text-xs font-extrabold text-[#111827] hover:bg-[#FEF9C3]"
+                >
+                  {isEn ? "Reset Filter" : "Reset Filter"}
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {statusChips.map((chip) => {
+                const active = statusFilter === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setStatusFilter(chip.id)}
+                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 border-[#111827] px-3 text-xs font-extrabold ${
+                      active
+                        ? "bg-[#15803D] text-white"
+                        : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                    }`}
+                  >
+                    <span>{chip.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                        active
+                          ? "bg-[#FACC15] text-[#111827]"
+                          : "bg-[#F1F5F9] text-[#334155]"
+                      }`}
+                    >
+                      {chip.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {filteredOrders.length === 0 ? (
+            <div className="rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-7 text-center">
+              <p className="text-sm font-extrabold text-[#111827]">
+                {isEn
+                  ? "No orders match this filter."
+                  : "Tidak ada pesanan yang cocok dengan filter ini."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("semua");
+                  setOrderSearch("");
+                }}
+                className="mt-3 inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-4 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4]"
+              >
+                {isEn ? "Show All Orders" : "Tampilkan Semua Pesanan"}
+              </button>
+            </div>
+          ) : (
+            <ul className="space-y-4">
+              {filteredOrders.map((order) => {
             const waUnlocked =
               (order.status === "Dijadwalkan" ||
                 order.status === "Sudah Diserahkan" ||
@@ -499,7 +646,9 @@ export default function PesananPage() {
               </li>
             );
           })}
-        </ul>
+            </ul>
+          )}
+        </div>
       )}
 
       {/* Modal Batal dengan Alasan FR-23 */}

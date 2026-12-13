@@ -268,6 +268,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     themePreference,
     toggleTheme,
     resetThemeToSystem,
+    toastMessage,
+    showToast,
   } = useMarketplace();
   const isLoggedIn = Boolean(authUserId);
   const showAdminLink = isLoggedIn && profile.systemRole === "admin";
@@ -959,7 +961,14 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <div className="mt-3 flex justify-end">
             <button
               type="button"
-              onClick={markAllNotificationsRead}
+              onClick={() => {
+                markAllNotificationsRead();
+                showToast(
+                  isEn
+                    ? "All notifications marked as read."
+                    : "Semua notifikasi ditandai sudah dibaca."
+                );
+              }}
               className="min-h-11 rounded-xl border border-[#111827]/35 bg-[#F0FDF4] px-3 py-1.5 text-xs font-bold text-[#14532D] hover:bg-[#DCFCE7]"
             >
               {isEn ? "Mark All Read" : "Tandai Semua Dibaca"}
@@ -1049,6 +1058,16 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </ul>
         )}
       </ModalDialog>
+
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed right-4 bottom-20 z-50 max-w-xs rounded-2xl border-2 border-[#111827] bg-[#15803D] px-4 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111827] md:bottom-6"
+        >
+          {toastMessage}
+        </div>
+      )}
     </div>
   );
 }

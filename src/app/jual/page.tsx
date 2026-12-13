@@ -14,6 +14,7 @@ import {
   EN_CONDITION_LABELS,
   EN_KTM_STATUS_LABELS,
   FACULTIES,
+  formatRupiah,
   getDisplayLabel,
   type ItemCondition,
   type ProductItem,
@@ -433,6 +434,12 @@ export default function JualPage() {
                 placeholder={isEn ? "Example: 45000" : "Contoh: 45000"}
                 className="min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 py-2 text-base font-bold text-[#111827] disabled:bg-[#E2E8F0] sm:text-sm"
               />
+              {!isFree && Number(priceText.replace(/[^\d]/g, "")) > 0 && (
+                <p className="text-xs font-extrabold text-[#15803D]">
+                  {isEn ? "Price preview:" : "Pratinjau harga:"}{" "}
+                  {formatRupiah(Number(priceText.replace(/[^\d]/g, "")), locale)}
+                </p>
+              )}
               <label className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-[#111827]">
                 <input
                   type="checkbox"

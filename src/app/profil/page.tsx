@@ -1540,6 +1540,12 @@ export default function ProfilPage() {
                   }}
                   className="min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827] disabled:opacity-50 sm:text-sm"
                 />
+                {!editIsFree && Number(editPriceText.replace(/[^\d]/g, "")) > 0 && (
+                  <p className="text-[11px] font-extrabold text-[#15803D]">
+                    {isEn ? "Preview:" : "Pratinjau:"}{" "}
+                    {formatRupiah(Number(editPriceText.replace(/[^\d]/g, "")), locale)}
+                  </p>
+                )}
                 <label className="flex min-h-10 items-center gap-2 text-xs font-bold text-[#111827]">
                   <input
                     type="checkbox"

@@ -237,6 +237,50 @@ export async function resetPasswordAction(input: {
   return { ok: true };
 }
 
+export async function resendVerificationEmailAction(input: {
+  identifier: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const clean = input.identifier.trim();
+  if (!clean) {
+    return {
+      ok: false,
+      error: "Masukkan NIM atau email akun Anda terlebih dahulu.",
+    };
+  }
+
+  let targetEmail: string | null = clean.includes("@") ? clean.toLowerCase() : null;
+  if (!targetEmail) {
+    const admin = createAdminClient();
+    if (admin) {
+      const { data } = await admin
+        .from("profiles")
+        .select("email")
+        .ilike("identifier_number", clean)
+        .is("deleted_at", null)
+        .eq("is_suspended", false)
+        .maybeSingle();
+      targetEmail = data?.email ?? null;
+    }
+  }
+
+  if (targetEmail) {
+    try {
+      const supabase = await createClient();
+      await supabase.auth.resend({
+        type: "signup",
+        email: targetEmail,
+        options: {
+          emailRedirectTo: `${getSiteUrl()}/auth/confirm?next=/profil`,
+        },
+      });
+    } catch {
+      // Tetap kembalikan hasil netral agar status akun tidak bocor
+    }
+  }
+
+  return { ok: true };
+}
+
 export async function signOutAction(): Promise<{ ok: boolean }> {
   try {
     const supabase = await createClient();

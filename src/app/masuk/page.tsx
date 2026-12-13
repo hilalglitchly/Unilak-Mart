@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { signInWithIdentifierAction } from "@/app/masuk/actions";
+import {
+  resendVerificationEmailAction,
+  signInWithIdentifierAction,
+} from "@/app/masuk/actions";
 import { AuthSplitShell } from "@/components/AuthSplitShell";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -34,8 +37,46 @@ function MasukPageContent() {
   const [showLoginPwd, setShowLoginPwd] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginSuccess, setLoginSuccess] = useState("");
+  const [resendingVerif, setResendingVerif] = useState(false);
+  const [resendNotice, setResendNotice] = useState("");
   const loginIdRef = useRef<HTMLInputElement>(null);
   const loginPwdRef = useRef<HTMLInputElement>(null);
+
+  const handleResendVerification = async () => {
+    setResendNotice("");
+    if (!loginIdentifier.trim()) {
+      setLoginError(
+        isEn
+          ? "Enter your Student ID (NIM) or email above first to resend verification."
+          : "Masukkan NIM atau email Anda di kolom atas dulu untuk mengirim ulang verifikasi."
+      );
+      loginIdRef.current?.focus();
+      return;
+    }
+    setResendingVerif(true);
+    try {
+      const res = await resendVerificationEmailAction({
+        identifier: loginIdentifier,
+      });
+      if (!res.ok) {
+        setLoginError(
+          res.error ??
+            (isEn
+              ? "Failed to resend verification email."
+              : "Gagal mengirim ulang email verifikasi.")
+        );
+        return;
+      }
+      setLoginError("");
+      setResendNotice(
+        isEn
+          ? "If this account is still unverified, a fresh verification email has been sent to your registered inbox."
+          : "Jika akun ini belum terverifikasi, tautan verifikasi baru telah dikirim ke kotak masuk email terdaftar Anda."
+      );
+    } finally {
+      setResendingVerif(false);
+    }
+  };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,6 +260,15 @@ function MasukPageContent() {
           </div>
         )}
 
+        {resendNotice && (
+          <div
+            role="status"
+            className="rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3 text-xs font-bold text-[#14532D]"
+          >
+            {resendNotice}
+          </div>
+        )}
+
         <button
           type="submit"
           disabled={submitting}
@@ -232,6 +282,23 @@ function MasukPageContent() {
               ? "Login"
               : "Masuk"}
         </button>
+
+        <div className="flex justify-center">
+          <button
+            type="button"
+            disabled={resendingVerif}
+            onClick={() => void handleResendVerification()}
+            className="inline-flex min-h-10 items-center text-xs font-bold text-[#475569] underline decoration-1 underline-offset-4 hover:text-[#111827] disabled:opacity-60"
+          >
+            {resendingVerif
+              ? isEn
+                ? "Sending verification email..."
+                : "Mengirim ulang email verifikasi..."
+              : isEn
+                ? "Didn't receive verification email? Resend"
+                : "Belum terima email verifikasi? Kirim ulang"}
+          </button>
+        </div>
       </form>
     </AuthSplitShell>
   );
