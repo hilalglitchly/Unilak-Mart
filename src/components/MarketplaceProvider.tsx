@@ -45,6 +45,7 @@ import {
   INITIAL_REGISTERED_NIMS,
   INITIAL_REPORTS,
   SAMPLE_PRODUCTS,
+  extractListingPhotoPaths,
   formatRupiah,
   type AdminUserItem,
   type CategoryId,
@@ -111,16 +112,6 @@ function getListingVisualMeta(input: {
     cardBgHex: input.isUmkm ? "#FEF9C3" : "#DCFCE7",
     illustration: (input.isUmkm ? "umkm-coffee" : "bag") as ProductItem["illustration"],
   };
-}
-
-function extractListingPhotoPaths(urls: string[]): string[] {
-  const marker = "/listing-photos/";
-  return urls
-    .map((url) => {
-      const idx = url.indexOf(marker);
-      return idx >= 0 ? url.slice(idx + marker.length).split("?")[0] : "";
-    })
-    .filter(Boolean);
 }
 
 async function uploadListingPhotos(
@@ -1170,6 +1161,10 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (insertErr || !inserted) {
+        const orphanPaths = extractListingPhotoPaths(uploadedUrls);
+        if (orphanPaths.length > 0) {
+          await supabase.storage.from("listing-photos").remove(orphanPaths);
+        }
         return {
           ok: false,
           error: insertErr?.message ?? "Gagal menyimpan listing baru ke Supabase.",
@@ -1346,6 +1341,10 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         .eq("seller_id", authUserId);
 
       if (error) {
+        const orphanPaths = extractListingPhotoPaths(uploadedNewUrls);
+        if (orphanPaths.length > 0) {
+          await supabase.storage.from("listing-photos").remove(orphanPaths);
+        }
         return { ok: false, error: error.message };
       }
 

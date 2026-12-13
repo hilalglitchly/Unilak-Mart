@@ -834,3 +834,20 @@ export function buildSellerSlug(
   return slug || "penjual-unilak";
 }
 
+export function extractListingPhotoPaths(urls: string[]): string[] {
+  const marker = "/listing-photos/";
+  const paths = new Set<string>();
+  for (const url of urls) {
+    const idx = url.indexOf(marker);
+    if (idx < 0) continue;
+    const rawPath = url.slice(idx + marker.length).split(/[?#]/)[0];
+    if (!rawPath) continue;
+    try {
+      paths.add(decodeURIComponent(rawPath));
+    } catch {
+      paths.add(rawPath);
+    }
+  }
+  return [...paths];
+}
+

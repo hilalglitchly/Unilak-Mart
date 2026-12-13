@@ -9,6 +9,7 @@ import {
   SAMPLE_PRODUCTS,
   buildSellerSlug,
   buildWhatsAppUrl,
+  extractListingPhotoPaths,
   formatRupiah,
   getDisplayLabel,
 } from "../src/lib/preview-data.ts";
@@ -165,4 +166,14 @@ test("buildSellerSlug preserves UUID seller IDs and slugifies seeded seller name
   assert.equal(buildSellerSlug("Lapak Kopi FEB"), "lapak-kopi-feb");
   assert.equal(buildSellerSlug("Studio Slide & Desain!"), "studio-slide-desain");
   assert.equal(buildSellerSlug("   "), "penjual-unilak");
+});
+
+test("extractListingPhotoPaths extracts deduplicated storage paths and ignores non-bucket URLs", () => {
+  const paths = extractListingPhotoPaths([
+    "https://demo.supabase.co/storage/v1/object/public/listing-photos/uid-1/buku-1.jpg?t=99",
+    "https://demo.supabase.co/storage/v1/object/public/listing-photos/uid-1/buku-1.jpg",
+    "data:image/jpeg;base64,/9j/4AAQ",
+    "https://example.com/other.png",
+  ]);
+  assert.deepEqual(paths, ["uid-1/buku-1.jpg"]);
 });

@@ -122,11 +122,13 @@ export async function generateMetadata({
       siteName: "UnilakMart",
       locale: "id_ID",
       type: "website",
+      images: [{ url: "/opengraph-image", alt: seller.name }],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
+      images: ["/opengraph-image"],
     },
   };
 }
