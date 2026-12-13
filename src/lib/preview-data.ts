@@ -222,14 +222,64 @@ export interface CategoryRefItem {
 
 export const FACULTIES = [
   "Fasilkom",
-  "Teknik",
+  "FT",
   "FEB",
   "FKIP",
-  "Kehutanan",
+  "Fahutsains",
   "FIB",
   "FH",
   "Faperta",
+  "Pascasarjana",
 ] as const;
+
+export const FACULTY_FULL_LABELS: Record<string, string> = {
+  Fasilkom: "Fakultas Ilmu Komputer",
+  FT: "Fakultas Teknik",
+  Teknik: "Fakultas Teknik",
+  FEB: "Fakultas Ekonomi dan Bisnis",
+  FKIP: "Fakultas Keguruan dan Ilmu Pendidikan",
+  Fahutsains: "Fakultas Kehutanan dan Sains",
+  Kehutanan: "Fakultas Kehutanan dan Sains",
+  FIB: "Fakultas Ilmu Budaya",
+  FH: "Fakultas Hukum",
+  Faperta: "Fakultas Pertanian",
+  Pascasarjana: "Sekolah Pascasarjana",
+};
+
+const FACULTY_ALIASES: Record<string, string> = {
+  teknik: "FT",
+  "fakultas teknik": "FT",
+  ft: "FT",
+  kehutanan: "Fahutsains",
+  "fakultas kehutanan": "Fahutsains",
+  "fakultas kehutanan dan sains": "Fahutsains",
+  fahutsains: "Fahutsains",
+  fasilkom: "Fasilkom",
+  "fakultas ilmu komputer": "Fasilkom",
+  feb: "FEB",
+  "fakultas ekonomi dan bisnis": "FEB",
+  fkip: "FKIP",
+  "fakultas keguruan dan ilmu pendidikan": "FKIP",
+  fib: "FIB",
+  "fakultas ilmu budaya": "FIB",
+  fh: "FH",
+  "fakultas hukum": "FH",
+  faperta: "Faperta",
+  "fakultas pertanian": "Faperta",
+  pascasarjana: "Pascasarjana",
+  "sekolah pascasarjana": "Pascasarjana",
+};
+
+export function normalizeFacultyCode(raw?: string | null): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return "Fasilkom";
+  return FACULTY_ALIASES[trimmed.toLowerCase()] ?? trimmed;
+}
+
+export function getFacultyFullName(code?: string | null): string {
+  const normalized = normalizeFacultyCode(code);
+  return FACULTY_FULL_LABELS[normalized] ?? normalized;
+}
 
 export const CONDITIONS: ItemCondition[] = [
   "Baru",
@@ -438,7 +488,7 @@ export const SAMPLE_PRODUCTS: ProductItem[] = [
     condition: "Bekas Layak Pakai",
     stock: 1,
     codSpots: ["Lobi Fakultas Teknik", "GOR Kampus Unilak"],
-    faculty: "Teknik",
+    faculty: "FT",
     sellerName: "Penjual Teknik #02",
     sellerProdi: "Teknik Sipil",
     sellerVerified: true,
@@ -482,7 +532,7 @@ export const SAMPLE_PRODUCTS: ProductItem[] = [
     condition: "Baru",
     stock: 4,
     codSpots: ["Taman Danau Unilak", "Kantin Utama Unilak"],
-    faculty: "Kehutanan",
+    faculty: "Fahutsains",
     sellerName: "Penjual Kehutanan #04",
     sellerProdi: "Kehutanan",
     sellerVerified: true,
@@ -661,7 +711,7 @@ export const SAMPLE_PRODUCTS: ProductItem[] = [
     stock: 20,
     alwaysAvailable: true,
     codSpots: ["Lobi Fakultas Teknik", "Perpustakaan Pusat Unilak"],
-    faculty: "Teknik",
+    faculty: "FT",
     sellerName: "Karya Teknik Print",
     sellerProdi: "Teknik Elektro",
     sellerVerified: true,

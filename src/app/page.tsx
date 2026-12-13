@@ -16,6 +16,8 @@ import {
   FACULTIES,
   formatRupiah,
   getDisplayLabel,
+  getFacultyFullName,
+  normalizeFacultyCode,
   type CategoryId,
   type ItemCondition,
   type ProductItem,
@@ -93,7 +95,7 @@ function ListingCard({
           </h3>
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <span className="truncate text-xs font-medium text-[#475569]">
-              {item.sellerName} ✓
+              {item.sellerName}
             </span>
             <button
               type="button"
@@ -220,29 +222,17 @@ function ListingCard({
           </h3>
 
           <p className="listing-card-meta truncate font-medium text-[#475569]">
-            {isEn ? EN_CONDITION_LABELS[item.condition] : item.condition} • {item.faculty}
+            {isEn ? EN_CONDITION_LABELS[item.condition] : item.condition} •{" "}
+            {normalizeFacultyCode(item.faculty)}
           </p>
 
-          <p className="listing-card-meta truncate font-semibold text-[#111827]">
-            <span className="text-[#14532D]">
-              {item.sellerName}
-              {item.sellerVerified ? " ✓" : ""}
-            </span>{" "}
-            <span className="font-normal text-[#475569]">
-              • {item.codSpots[0]}
-              {item.codSpots.length > 1 ? ` (+${item.codSpots.length - 1})` : ""}
-            </span>
+          <p className="listing-card-meta truncate font-semibold text-[#14532D]">
+            {item.sellerName}
           </p>
         </div>
       </div>
 
-      <div className="listing-card-body flex gap-2 pt-0">
-        <Link
-          href={`/listing/${item.id}`}
-          className="listing-card-detail min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-3.5 text-xs font-bold text-[#111827] hover:bg-[#F8FAFC]"
-        >
-          Detail
-        </Link>
+      <div className="listing-card-body flex pt-0">
         <button
           type="button"
           disabled={isSoldOut}
@@ -462,6 +452,7 @@ export default function Home() {
         item.title.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
         item.faculty.toLowerCase().includes(q) ||
+        getFacultyFullName(item.faculty).toLowerCase().includes(q) ||
         item.sellerName.toLowerCase().includes(q) ||
         item.codSpots.some((s) => s.toLowerCase().includes(q));
 
@@ -475,7 +466,8 @@ export default function Home() {
               : item.category === activeCategory;
 
       const matchesFaculty =
-        selectedFaculty === "semua" || item.faculty === selectedFaculty;
+        selectedFaculty === "semua" ||
+        normalizeFacultyCode(item.faculty) === selectedFaculty;
 
       const matchesCondition =
         selectedCondition === "semua" || item.condition === selectedCondition;
@@ -907,7 +899,7 @@ export default function Home() {
                 <option value="semua">{isEn ? "All Faculties" : "Semua Fakultas"}</option>
                 {FACULTIES.map((fac) => (
                   <option key={fac} value={fac}>
-                    {fac}
+                    {getFacultyFullName(fac)}
                   </option>
                 ))}
               </select>
@@ -1212,7 +1204,7 @@ export default function Home() {
                 <option value="semua">{isEn ? "All Faculties" : "Semua Fakultas"}</option>
                 {FACULTIES.map((fac) => (
                   <option key={`drawer-fac-${fac}`} value={fac}>
-                    {fac}
+                    {getFacultyFullName(fac)}
                   </option>
                 ))}
               </select>

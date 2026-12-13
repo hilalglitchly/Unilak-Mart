@@ -1,6 +1,7 @@
 import type { Database } from "./database.types";
 import {
   formatRupiah,
+  normalizeFacultyCode,
   type AdminUserItem,
   type CategoryRefItem,
   type CodSpotItem,
@@ -92,7 +93,7 @@ export function mapDbListingToProduct(
     stock: row.stock,
     alwaysAvailable: row.always_available,
     codSpots,
-    faculty: row.faculty,
+    faculty: normalizeFacultyCode(row.faculty),
     sellerId: row.seller_id ?? undefined,
     sellerName:
       seller?.display_name || row.seed_seller_name || "Mahasiswa Unilak",
@@ -123,7 +124,7 @@ export function mapDbProfileToUserProfile(row: ProfileRow): UserProfile {
     nim: row.identifier_number ?? (row.deleted_at ? "ANONIM" : ""),
     name: row.name,
     prodi: row.unit_or_prodi,
-    faculty: row.faculty || "Fasilkom",
+    faculty: normalizeFacultyCode(row.faculty),
     email: row.email,
     wa: row.wa,
     pdpConsent: row.pdp_consent,
@@ -181,7 +182,7 @@ export function mapDbKtmQueueItem(
     nim: row.identifier_number,
     name: person?.display_name ?? `NIM ${row.identifier_number}`,
     prodi: person?.unit_or_prodi ?? "-",
-    faculty: person?.faculty ?? "-",
+    faculty: person?.faculty ? normalizeFacultyCode(person.faculty) : "-",
     submittedAt: new Date(row.created_at).toLocaleString("id-ID", {
       day: "2-digit",
       month: "short",
@@ -237,7 +238,7 @@ export function mapDbAdminUser(row: ProfileRow): AdminUserItem {
     nim: row.identifier_number ?? (row.deleted_at ? "ANONIM" : "-"),
     name: row.name,
     prodi: row.unit_or_prodi,
-    faculty: row.faculty || "-",
+    faculty: row.faculty ? normalizeFacultyCode(row.faculty) : "-",
     email: row.email,
     ktmStatus: row.ktm_status as KtmStatus,
     isUmkm: row.is_umkm,

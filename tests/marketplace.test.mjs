@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   EDITABLE_LISTING_CATEGORIES,
   EN_CATEGORY_LABELS,
+  FACULTIES,
   INITIAL_COD_SPOTS,
   SAMPLE_PRODUCTS,
   buildSellerSlug,
@@ -12,6 +13,8 @@ import {
   extractListingPhotoPaths,
   formatRupiah,
   getDisplayLabel,
+  getFacultyFullName,
+  normalizeFacultyCode,
 } from "../src/lib/preview-data.ts";
 import { runMarketplaceMaintenance } from "../src/lib/marketplace-maintenance.ts";
 import { resolveSafeRedirectPath } from "../src/lib/auth-redirect.ts";
@@ -176,4 +179,19 @@ test("extractListingPhotoPaths extracts deduplicated storage paths and ignores n
     "https://example.com/other.png",
   ]);
   assert.deepEqual(paths, ["uid-1/buku-1.jpg"]);
+});
+
+test("faculty helpers normalize legacy names, include Pascasarjana, and resolve full labels", () => {
+  assert.ok(FACULTIES.includes("FT"));
+  assert.ok(FACULTIES.includes("Fahutsains"));
+  assert.ok(FACULTIES.includes("Pascasarjana"));
+  assert.ok(!FACULTIES.includes("Teknik"));
+  assert.ok(!FACULTIES.includes("Kehutanan"));
+  assert.equal(normalizeFacultyCode("Teknik"), "FT");
+  assert.equal(normalizeFacultyCode("Kehutanan"), "Fahutsains");
+  assert.equal(getFacultyFullName("FT"), "Fakultas Teknik");
+  assert.equal(getFacultyFullName("Teknik"), "Fakultas Teknik");
+  assert.equal(getFacultyFullName("Fahutsains"), "Fakultas Kehutanan dan Sains");
+  assert.equal(getFacultyFullName("Kehutanan"), "Fakultas Kehutanan dan Sains");
+  assert.equal(getFacultyFullName("Pascasarjana"), "Sekolah Pascasarjana");
 });

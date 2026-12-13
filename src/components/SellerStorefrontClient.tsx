@@ -11,6 +11,7 @@ import {
   buildSellerSlug,
   formatRupiah,
   getDisplayLabel,
+  getFacultyFullName,
 } from "@/lib/preview-data";
 
 export interface SellerStorefrontSummary {
@@ -139,8 +140,8 @@ export function SellerStorefrontClient({
               </h1>
               <p className="text-sm font-semibold text-[#334155]">
                 {seller.prodi
-                  ? `${seller.prodi} • ${isEn ? "Faculty" : "Fakultas"} ${seller.faculty}`
-                  : `${isEn ? "Faculty" : "Fakultas"} ${seller.faculty}`}
+                  ? `${seller.prodi} • ${getFacultyFullName(seller.faculty)}`
+                  : getFacultyFullName(seller.faculty)}
               </p>
             </div>
           </div>

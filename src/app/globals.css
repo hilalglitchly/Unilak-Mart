@@ -237,10 +237,6 @@
   font-size: 0.6875rem;
 }
 
-.listing-card-detail {
-  display: none;
-}
-
 @container (min-width: 220px) {
   .listing-card-body {
     padding: 0.875rem;
@@ -248,12 +244,6 @@
 
   .listing-card-meta {
     font-size: 0.75rem;
-  }
-}
-
-@container (min-width: 245px) {
-  .listing-card-detail {
-    display: inline-flex;
   }
 }
 

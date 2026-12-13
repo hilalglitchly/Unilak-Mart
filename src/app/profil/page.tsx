@@ -22,6 +22,8 @@ import {
   buildSellerSlug,
   formatRupiah,
   getDisplayLabel,
+  getFacultyFullName,
+  normalizeFacultyCode,
   type AppLocale,
   type ItemCondition,
   type KtmStatus,
@@ -452,7 +454,7 @@ function ProfilIdentityForm({
           >
             {FACULTIES.map((fac) => (
               <option key={fac} value={fac}>
-                {fac}
+                {getFacultyFullName(fac)}
               </option>
             ))}
           </select>
@@ -687,7 +689,7 @@ export default function ProfilPage() {
     setEditTitle(item.title);
     setEditDescription(item.description);
     setEditCategory(item.category);
-    setEditFaculty(item.faculty);
+    setEditFaculty(normalizeFacultyCode(item.faculty));
     setEditCondition(item.condition);
     setEditIsFree(item.price === 0);
     setEditPriceText(item.price > 0 ? String(item.price) : "");
@@ -1541,7 +1543,7 @@ export default function ProfilPage() {
                 >
                   {FACULTIES.map((fac) => (
                     <option key={fac} value={fac}>
-                      {fac}
+                      {getFacultyFullName(fac)}
                     </option>
                   ))}
                 </select>

@@ -19,6 +19,7 @@ import {
   buildSellerSlug,
   formatRupiah,
   getDisplayLabel,
+  getFacultyFullName,
 } from "@/lib/preview-data";
 
 export function ListingDetailClient({ id }: { id: string }) {
@@ -250,7 +251,7 @@ export function ListingDetailClient({ id }: { id: string }) {
                     {product.sellerName}
                   </Link>
                   <p className="text-xs font-semibold text-[#334155]">
-                    {product.sellerProdi} • {isEn ? "Faculty" : "Fakultas"} {product.faculty}
+                    {product.sellerProdi} • {getFacultyFullName(product.faculty)}
                   </p>
                 </div>
               </div>

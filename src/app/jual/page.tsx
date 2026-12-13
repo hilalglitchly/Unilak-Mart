@@ -16,6 +16,8 @@ import {
   FACULTIES,
   formatRupiah,
   getDisplayLabel,
+  getFacultyFullName,
+  normalizeFacultyCode,
   type ItemCondition,
   type ProductItem,
 } from "@/lib/preview-data";
@@ -29,7 +31,7 @@ export default function JualPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<ProductItem["category"]>("buku");
-  const [faculty, setFaculty] = useState<string>(profile.faculty || "Fasilkom");
+  const [faculty, setFaculty] = useState<string>(normalizeFacultyCode(profile.faculty));
   const [condition, setCondition] = useState<ItemCondition>("Bekas Seperti Baru");
   const [isFree, setIsFree] = useState(false);
   const [priceText, setPriceText] = useState("");
@@ -388,7 +390,7 @@ export default function JualPage() {
               >
                 {FACULTIES.map((f) => (
                   <option key={f} value={f}>
-                    {f}
+                    {getFacultyFullName(f)}
                   </option>
                 ))}
               </select>

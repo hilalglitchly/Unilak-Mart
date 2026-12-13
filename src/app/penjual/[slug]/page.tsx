@@ -5,7 +5,7 @@ import {
   SellerStorefrontClient,
   type SellerStorefrontSummary,
 } from "@/components/SellerStorefrontClient";
-import { SAMPLE_PRODUCTS, buildSellerSlug } from "@/lib/preview-data";
+import { SAMPLE_PRODUCTS, buildSellerSlug, getFacultyFullName } from "@/lib/preview-data";
 import type { Database } from "@/lib/supabase/database.types";
 
 const UUID_REGEX =
@@ -110,7 +110,7 @@ export async function generateMetadata({
 
   const label = seller.isUmkm ? "Etalase UMKM Mahasiswa" : "Etalase Mahasiswa";
   const title = `${seller.name} (${label}) | UnilakMart`;
-  const description = `Lihat semua barang dan jadwal COD kampus dari ${seller.name} (Fakultas ${seller.faculty}) di UnilakMart dengan 0% biaya admin.`;
+  const description = `Lihat semua barang dan jadwal COD kampus dari ${seller.name} (${getFacultyFullName(seller.faculty)}) di UnilakMart dengan 0% biaya admin.`;
 
   return {
     title,

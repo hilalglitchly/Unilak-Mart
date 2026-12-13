@@ -6,7 +6,7 @@ import { signUpStudentAction } from "@/app/masuk/actions";
 import { AuthSplitShell } from "@/components/AuthSplitShell";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { PasswordInput } from "@/components/PasswordInput";
-import { FACULTIES } from "@/lib/preview-data";
+import { FACULTIES, getFacultyFullName } from "@/lib/preview-data";
 
 export default function DaftarPage() {
   const { refreshSupabaseData, locale } = useMarketplace();
@@ -212,7 +212,7 @@ export default function DaftarPage() {
             >
               {FACULTIES.map((fac) => (
                 <option key={fac} value={fac}>
-                  {fac}
+                  {getFacultyFullName(fac)}
                 </option>
               ))}
             </select>
