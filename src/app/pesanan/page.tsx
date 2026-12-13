@@ -3,7 +3,7 @@
 import { Flag } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { ModalDialog } from "@/components/CartoonVisuals";
+import { ModalDialog, WhatsAppIcon } from "@/components/CartoonVisuals";
 import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
@@ -465,9 +465,10 @@ export default function PesananPage() {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-4 py-2 text-xs font-bold text-white hover:bg-[#166534]"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#111827] bg-[#15803D] px-4 py-2 text-xs font-bold text-white hover:bg-[#166534]"
                       >
-                        {isEn ? "Contact via WhatsApp" : "Hubungi via WhatsApp"}
+                        <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                        <span>{isEn ? "Contact via WhatsApp" : "Hubungi via WhatsApp"}</span>
                       </a>
                     ) : (
                       <span className="inline-flex min-h-11 items-center rounded-xl border border-[#111827]/25 bg-[#F8FAFC] px-3.5 py-2 text-xs font-bold text-[#475569]">

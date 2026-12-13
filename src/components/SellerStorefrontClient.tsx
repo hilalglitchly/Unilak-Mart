@@ -1,10 +1,10 @@
 "use client";
 
-import { BadgeCheck, Bookmark, Check, Link2, MessageCircle } from "lucide-react";
+import { BadgeCheck, Bookmark, Check, Link2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ProductIllustration } from "@/components/CartoonVisuals";
+import { ProductIllustration, WhatsAppIcon } from "@/components/CartoonVisuals";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import {
   EN_CONDITION_LABELS,
@@ -203,7 +203,7 @@ export function SellerStorefrontClient({
               data-tip-align="start"
               className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
             >
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+              <WhatsAppIcon className="h-5 w-5" />
             </button>
             <button
               type="button"

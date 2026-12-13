@@ -6,14 +6,13 @@ import {
   Check,
   Flag,
   Link2,
-  MessageCircle,
   Store,
   X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ModalDialog, ProductIllustration } from "@/components/CartoonVisuals";
+import { ModalDialog, ProductIllustration, WhatsAppIcon } from "@/components/CartoonVisuals";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import {
   EN_CONDITION_LABELS,
@@ -413,7 +412,7 @@ export function ListingDetailClient({ id }: { id: string }) {
                   data-tooltip={isEn ? "Share to WhatsApp" : "Bagikan ke WhatsApp"}
                   className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
                 >
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  <WhatsAppIcon className="h-5 w-5" />
                 </button>
                 <button
                   type="button"
