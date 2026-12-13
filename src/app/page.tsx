@@ -1,5 +1,6 @@
 "use client";
 
+import { Bookmark, SlidersHorizontal, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -143,7 +144,7 @@ function ListingCard({
                   ? `Save ${item.title}`
                   : `Simpan ${item.title}`
             }
-            title={
+            data-tooltip={
               isSaved
                 ? isEn
                   ? "Remove bookmark"
@@ -152,7 +153,9 @@ function ListingCard({
                   ? "Save listing"
                   : "Simpan listing"
             }
-            className={`absolute top-1.5 right-1.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] shadow-sm transition-transform active:scale-95 sm:top-2 sm:right-2 ${
+            data-tip-pos="bottom"
+            data-tip-align="end"
+            className={`icon-tip absolute top-1.5 right-1.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] shadow-sm transition-transform active:scale-95 sm:top-2 sm:right-2 ${
               isSaved
                 ? "bg-[#FACC15] text-[#111827]"
                 : "bg-white/95 text-[#111827] hover:bg-[#FEF9C3]"
@@ -335,6 +338,11 @@ export default function Home() {
   const [codTouched, setCodTouched] = useState(false);
   const [codError, setCodError] = useState("");
   const [codSuccessCode, setCodSuccessCode] = useState("");
+
+  const activeDrawerFilterCount =
+    (selectedFaculty !== "semua" ? 1 : 0) +
+    (selectedCondition !== "semua" ? 1 : 0) +
+    (onlySaved ? 1 : 0);
 
   const activeSpots = codSpots.filter((s) => s.active);
   const visibleProducts = products.filter((p) => !p.hidden);
@@ -842,25 +850,43 @@ export default function Home() {
               </select>
             </div>
             <button
+              id="btn-mobile-filter-drawer"
               type="button"
-              onClick={() => setShowAdvancedFilters((prev) => !prev)}
+              onClick={() => setShowAdvancedFilters(true)}
               aria-expanded={showAdvancedFilters}
-              aria-controls="panel-filter-lanjut"
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] px-3.5 text-xs font-extrabold text-[#111827]"
+              aria-controls="drawer-filter-katalog"
+              aria-label={
+                activeDrawerFilterCount > 0
+                  ? isEn
+                    ? `Open catalog filters (${activeDrawerFilterCount} active)`
+                    : `Buka filter katalog (${activeDrawerFilterCount} aktif)`
+                  : isEn
+                    ? "Open catalog filters"
+                    : "Buka filter katalog"
+              }
+              data-tooltip={isEn ? "Filter Catalog" : "Filter Katalog"}
+              data-tip-align="end"
+              className={`icon-tip relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] transition-colors active:scale-95 ${
+                activeDrawerFilterCount > 0
+                  ? "bg-[#DCFCE7] text-[#14532D]"
+                  : "bg-[#F8FAFC] text-[#111827] hover:bg-[#F0FDF4]"
+              }`}
             >
-              {showAdvancedFilters
-                ? isEn
-                  ? "Close Filter"
-                  : "Tutup Filter"
-                : "Filter"}
+              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+              {activeDrawerFilterCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-extrabold text-[#111827] ring-2 ring-[#111827]"
+                >
+                  {activeDrawerFilterCount}
+                </span>
+              )}
             </button>
           </div>
 
           <div
             id="panel-filter-lanjut"
-            className={`${
-              showAdvancedFilters ? "grid" : "hidden"
-            } grid-cols-1 gap-3 rounded-2xl border border-[#111827]/25 bg-[#F8FAFC] p-3 sm:grid sm:grid-cols-4 sm:items-end sm:border-0 sm:bg-transparent sm:p-0`}
+            className="hidden grid-cols-1 gap-3 sm:grid sm:grid-cols-4 sm:items-end"
           >
             <div>
               <label
@@ -1136,6 +1162,140 @@ export default function Home() {
         </details>
       </section>
 
+      {/* DRAWER FILTER KATALOG MOBILE */}
+      <ModalDialog
+        id="drawer-filter-katalog"
+        variant="drawer"
+        open={showAdvancedFilters}
+        onClose={() => setShowAdvancedFilters(false)}
+        titleId="judul-drawer-filter"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3 border-b border-[#111827]/15 pb-3">
+            <div>
+              <h2 id="judul-drawer-filter" className="text-lg font-extrabold text-[#111827]">
+                {isEn ? "Catalog Filters" : "Filter Katalog"}
+              </h2>
+              <p className="text-xs font-semibold text-[#475569]">
+                {isEn
+                  ? `${filteredProducts.length} listings match`
+                  : `${filteredProducts.length} listing cocok`}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAdvancedFilters(false)}
+              aria-label={isEn ? "Close filter drawer" : "Tutup laci filter"}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#E2E8F0]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="space-y-3.5">
+            <div>
+              <label
+                htmlFor="drawer-filter-fakultas"
+                className="block text-xs font-extrabold text-[#111827]"
+              >
+                {isEn ? "Faculty" : "Fakultas"}
+              </label>
+              <select
+                id="drawer-filter-fakultas"
+                value={selectedFaculty}
+                onChange={(e) => {
+                  setSelectedFaculty(e.target.value);
+                  setVisibleCount(CATALOG_PAGE_SIZE);
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827]"
+              >
+                <option value="semua">{isEn ? "All Faculties" : "Semua Fakultas"}</option>
+                {FACULTIES.map((fac) => (
+                  <option key={`drawer-fac-${fac}`} value={fac}>
+                    {fac}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="drawer-filter-kondisi"
+                className="block text-xs font-extrabold text-[#111827]"
+              >
+                {isEn ? "Condition" : "Kondisi Barang"}
+              </label>
+              <select
+                id="drawer-filter-kondisi"
+                value={selectedCondition}
+                onChange={(e) => {
+                  setSelectedCondition(e.target.value as "semua" | ItemCondition);
+                  setVisibleCount(CATALOG_PAGE_SIZE);
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827]"
+              >
+                <option value="semua">{isEn ? "All Conditions" : "Semua Kondisi"}</option>
+                {CONDITIONS.map((cond) => (
+                  <option key={`drawer-cond-${cond}`} value={cond}>
+                    {isEn ? EN_CONDITION_LABELS[cond] : cond}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setOnlySaved((prev) => !prev);
+                setVisibleCount(CATALOG_PAGE_SIZE);
+              }}
+              aria-pressed={onlySaved}
+              className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#111827] px-3 py-2 text-xs font-extrabold transition-colors ${
+                onlySaved
+                  ? "bg-[#FACC15] text-[#111827]"
+                  : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
+              }`}
+            >
+              <Bookmark
+                className="h-4 w-4"
+                fill={onlySaved ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
+              <span>
+                {onlySaved
+                  ? isEn
+                    ? `Only Saved Listings (${savedIds.length})`
+                    : `Hanya Listing Disimpan (${savedIds.length})`
+                  : isEn
+                    ? `Show Saved Listings (${savedIds.length})`
+                    : `Tampilkan Listing Disimpan (${savedIds.length})`}
+              </span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2.5 border-t border-[#111827]/15 pt-3">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-4 text-xs font-extrabold text-[#111827] hover:bg-[#F8FAFC]"
+              >
+                Reset
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowAdvancedFilters(false)}
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-5 text-sm font-extrabold text-white shadow-[3px_3px_0px_#111827] hover:bg-[#166534]"
+            >
+              {isEn
+                ? `Show ${filteredProducts.length} Listings`
+                : `Tampilkan ${filteredProducts.length} Listing`}
+            </button>
+          </div>
+        </div>
+      </ModalDialog>
+
       {/* DIALOG MODAL PESAN COD CEPAT */}
       <ModalDialog
         open={Boolean(codProduct)}
@@ -1159,9 +1319,9 @@ export default function Home() {
             type="button"
             onClick={() => setCodProduct(null)}
             aria-label={isEn ? "Close COD order dialog" : "Tutup dialog pesanan COD"}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold text-[#111827] hover:bg-[#E2E8F0]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#E2E8F0]"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 

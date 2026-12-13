@@ -1277,7 +1277,7 @@ export default function ProfilPage() {
                             ? `Deactivate ${item.title}`
                             : `Nonaktifkan ${item.title}`
                       }
-                      title={
+                      data-tooltip={
                         item.hidden
                           ? isEn
                             ? "Reactivate"
@@ -1286,7 +1286,7 @@ export default function ProfilPage() {
                             ? "Deactivate"
                             : "Nonaktifkan"
                       }
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                      className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
                     >
                       {item.hidden ? (
                         <Eye className="h-4.5 w-4.5" aria-hidden="true" />
@@ -1298,8 +1298,8 @@ export default function ProfilPage() {
                       type="button"
                       onClick={() => openEditModal(item)}
                       aria-label={isEn ? `Edit Details ${item.title}` : `Edit Detail ${item.title}`}
-                      title={isEn ? "Edit Details" : "Edit Detail"}
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#DCFCE7]"
+                      data-tooltip={isEn ? "Edit Details" : "Edit Detail"}
+                      className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#DCFCE7]"
                     >
                       <Pencil className="h-4.5 w-4.5" aria-hidden="true" />
                     </button>
@@ -1307,8 +1307,9 @@ export default function ProfilPage() {
                       type="button"
                       onClick={() => setDeleteListingTarget(item)}
                       aria-label={isEn ? `Delete Listing ${item.title}` : `Hapus Listing ${item.title}`}
-                      title={isEn ? "Delete Listing" : "Hapus Listing"}
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
+                      data-tooltip={isEn ? "Delete Listing" : "Hapus Listing"}
+                      data-tip-align="end"
+                      className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
                     >
                       <Trash2 className="h-4.5 w-4.5" aria-hidden="true" />
                     </button>
@@ -1417,8 +1418,9 @@ export default function ProfilPage() {
                         ? `Remove ${item.title} from saved`
                         : `Hapus ${item.title} dari simpanan`
                     }
-                    title={isEn ? "Remove from saved" : "Hapus dari simpanan"}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
+                    data-tooltip={isEn ? "Remove from saved" : "Hapus dari simpanan"}
+                    data-tip-align="end"
+                    className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
                   >
                     <BookmarkX className="h-5 w-5" aria-hidden="true" />
                   </button>

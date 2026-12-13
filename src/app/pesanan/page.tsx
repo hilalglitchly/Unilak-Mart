@@ -640,8 +640,9 @@ export default function PesananPage() {
                       }
                     }}
                     aria-label={isEn ? `Report issue for ${order.code}` : `Laporkan kendala ${order.code}`}
-                    title={isEn ? "Report Issue" : "Laporkan Kendala"}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/60 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
+                    data-tooltip={isEn ? "Report Issue" : "Laporkan Kendala"}
+                    data-tip-align="end"
+                    className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#991B1B]/60 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
                   >
                     <Flag className="h-4.5 w-4.5" aria-hidden="true" />
                   </button>

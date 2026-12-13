@@ -8,6 +8,7 @@ import {
   Link2,
   MessageCircle,
   Store,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -264,8 +265,9 @@ export function ListingDetailClient({ id }: { id: string }) {
                 <Link
                   href={`/penjual/${buildSellerSlug(product.sellerName, product.sellerId)}`}
                   aria-label={isEn ? "View seller storefront" : "Lihat etalase penjual"}
-                  title={isEn ? "View seller storefront" : "Lihat etalase penjual"}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                  data-tooltip={isEn ? "View storefront" : "Lihat etalase"}
+                  data-tip-align="end"
+                  className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
                 >
                   <Store className="h-5 w-5" aria-hidden="true" />
                 </Link>
@@ -371,7 +373,7 @@ export function ListingDetailClient({ id }: { id: string }) {
                         ? "Save listing"
                         : "Simpan listing"
                   }
-                  title={
+                  data-tooltip={
                     isSaved
                       ? isEn
                         ? "Saved"
@@ -380,7 +382,8 @@ export function ListingDetailClient({ id }: { id: string }) {
                         ? "Save listing"
                         : "Simpan listing"
                   }
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
+                  data-tip-align="start"
+                  className={`icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
                     isSaved
                       ? "bg-[#FACC15] text-[#111827]"
                       : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
@@ -407,8 +410,8 @@ export function ListingDetailClient({ id }: { id: string }) {
                     );
                   }}
                   aria-label={isEn ? "Share to WhatsApp" : "Bagikan ke WhatsApp"}
-                  title={isEn ? "Share to WhatsApp" : "Bagikan ke WhatsApp"}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
+                  data-tooltip={isEn ? "Share to WhatsApp" : "Bagikan ke WhatsApp"}
+                  className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
                 >
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -435,7 +438,7 @@ export function ListingDetailClient({ id }: { id: string }) {
                     }
                   }}
                   aria-label={isEn ? "Copy listing link" : "Salin tautan barang"}
-                  title={
+                  data-tooltip={
                     copiedLink
                       ? isEn
                         ? "Link copied"
@@ -444,7 +447,7 @@ export function ListingDetailClient({ id }: { id: string }) {
                         ? "Copy link"
                         : "Salin link"
                   }
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
+                  className={`icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
                     copiedLink
                       ? "bg-[#15803D] text-white"
                       : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
@@ -465,8 +468,8 @@ export function ListingDetailClient({ id }: { id: string }) {
                     setReportOpen(true);
                   }}
                   aria-label={isEn ? "Report listing" : "Laporkan listing"}
-                  title={isEn ? "Report listing" : "Laporkan listing"}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] transition-transform hover:bg-[#FEF2F2] active:scale-95"
+                  data-tooltip={isEn ? "Report listing" : "Laporkan listing"}
+                  className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] transition-transform hover:bg-[#FEF2F2] active:scale-95"
                 >
                   <Flag className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -646,9 +649,9 @@ export function ListingDetailClient({ id }: { id: string }) {
             type="button"
             onClick={() => setReportOpen(false)}
             aria-label={isEn ? "Close report dialog" : "Tutup dialog laporan"}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] font-extrabold"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827]"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 

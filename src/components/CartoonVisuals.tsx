@@ -260,12 +260,16 @@ export function ModalDialog({
   titleId,
   children,
   maxWidthClass = "max-w-md",
+  variant = "modal",
+  id,
 }: {
   open: boolean;
   onClose: () => void;
   titleId: string;
   children: ReactNode;
   maxWidthClass?: string;
+  variant?: "modal" | "drawer";
+  id?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -326,12 +330,18 @@ export function ModalDialog({
     };
   }, [onClose]);
 
+  const dialogClass =
+    variant === "drawer"
+      ? "filter-drawer fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85svh] w-full max-w-none overflow-y-auto rounded-t-3xl border-t-[3px] border-x-[3px] border-b-0 border-[#111827] bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-[#111827] shadow-[0_-6px_24px_rgba(17,24,39,0.22)] backdrop:bg-[#111827]/60"
+      : `m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-3xl border-[3px] border-[#111827] bg-white p-5 text-[#111827] shadow-[6px_6px_0px_#111827] backdrop:bg-[#111827]/60 sm:p-6`;
+
   return (
     <dialog
+      id={id}
       ref={ref}
       aria-labelledby={titleId}
       {...({ closedby: "any" } as Record<string, string>)}
-      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-3xl border-[3px] border-[#111827] bg-white p-5 text-[#111827] shadow-[6px_6px_0px_#111827] backdrop:bg-[#111827]/60 sm:p-6`}
+      className={dialogClass}
     >
       {children}
     </dialog>

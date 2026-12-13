@@ -197,10 +197,11 @@ export function SellerStorefrontClient({
               aria-label={
                 isEn ? "Share storefront to WhatsApp" : "Bagikan etalase ke WhatsApp"
               }
-              title={
-                isEn ? "Share storefront to WhatsApp" : "Bagikan etalase ke WhatsApp"
+              data-tooltip={
+                isEn ? "Share to WhatsApp" : "Bagikan ke WhatsApp"
               }
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
+              data-tip-align="start"
+              className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#DCFCE7] text-[#14532D] transition-transform hover:bg-[#BBF7D0] active:scale-95"
             >
               <MessageCircle className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -227,7 +228,7 @@ export function SellerStorefrontClient({
                 }
               }}
               aria-label={isEn ? "Copy storefront link" : "Salin tautan etalase"}
-              title={
+              data-tooltip={
                 copiedLink
                   ? isEn
                     ? "Link copied"
@@ -236,7 +237,7 @@ export function SellerStorefrontClient({
                     ? "Copy link"
                     : "Salin link"
               }
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
+              className={`icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] transition-transform active:scale-95 ${
                 copiedLink
                   ? "bg-[#15803D] text-white"
                   : "bg-white text-[#111827] hover:bg-[#FEF9C3]"
@@ -325,7 +326,7 @@ export function SellerStorefrontClient({
                             ? `Save ${item.title}`
                             : `Simpan ${item.title}`
                       }
-                      title={
+                      data-tooltip={
                         isSaved
                           ? isEn
                             ? "Remove bookmark"
@@ -334,7 +335,9 @@ export function SellerStorefrontClient({
                             ? "Save listing"
                             : "Simpan listing"
                       }
-                      className={`absolute top-2 right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] shadow-sm transition-transform active:scale-95 ${
+                      data-tip-pos="bottom"
+                      data-tip-align="end"
+                      className={`icon-tip absolute top-2 right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] shadow-sm transition-transform active:scale-95 ${
                         isSaved
                           ? "bg-[#FACC15] text-[#111827]"
                           : "bg-white/95 text-[#111827] hover:bg-[#FEF9C3]"

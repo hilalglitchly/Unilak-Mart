@@ -312,6 +312,23 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     return () => ro.disconnect();
   }, []);
 
+  // WCAG 1.4.13: izinkan tombol Escape menutup tooltip .icon-tip tanpa memindahkan fokus/kursor
+  useEffect(() => {
+    const dismissTips = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      document
+        .querySelectorAll<HTMLElement>(".icon-tip:hover, .icon-tip:focus-visible")
+        .forEach((el) => {
+          el.setAttribute("data-tip-dismissed", "true");
+          const clear = () => el.removeAttribute("data-tip-dismissed");
+          el.addEventListener("pointerleave", clear, { once: true });
+          el.addEventListener("blur", clear, { once: true });
+        });
+    };
+    document.addEventListener("keydown", dismissTips);
+    return () => document.removeEventListener("keydown", dismissTips);
+  }, []);
+
   const visibleNotifications = isLoggedIn ? notifications : [];
   const unreadCount = visibleNotifications.filter((n) => !n.read).length;
   const activeOrdersCount = isLoggedIn
@@ -392,12 +409,12 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold text-[#111827] hover:bg-[#E2E8F0]"
+                      className="mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#111827] hover:bg-[#E2E8F0]"
                       aria-label={
                         isEn ? "Clear search query" : "Hapus kata kunci pencarian"
                       }
                     >
-                      ✕
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
                   <button
@@ -488,7 +505,17 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                       ? "Switch to dark mode"
                       : "Ubah ke mode gelap"
                 }
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px]"
+                data-tooltip={
+                  isDark
+                    ? isEn
+                      ? "Light Mode"
+                      : "Mode Terang"
+                    : isEn
+                      ? "Dark Mode"
+                      : "Mode Gelap"
+                }
+                data-tip-pos="bottom"
+                className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px]"
               >
                 {isDark ? (
                   <svg
@@ -530,7 +557,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     ? `Buka notifikasi (${unreadCount} belum dibaca)`
                     : "Buka notifikasi"
                 }
-                className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px]"
+                data-tooltip={isEn ? "Notifications" : "Notifikasi"}
+                data-tip-pos="bottom"
+                className="icon-tip relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px]"
               >
                 <svg
                   viewBox="0 0 20 20"
@@ -576,8 +605,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     disabled={signingOut}
                     onClick={() => void handleHeaderSignOut()}
                     aria-label={isEn ? "Log out of your account" : "Keluar dari akun"}
-                    title={isEn ? "Log Out" : "Keluar"}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#991B1B] hover:bg-[#FEF2F2] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
+                    data-tooltip={isEn ? "Log Out" : "Keluar"}
+                    data-tip-pos="bottom"
+                    data-tip-align="end"
+                    className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#991B1B] hover:bg-[#FEF2F2] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
                   >
                     <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
                   </button>
