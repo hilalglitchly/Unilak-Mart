@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 
 export const alt =
   "UnilakMart | Pasar Kampus & Etalase UMKM Mahasiswa Unilak";
@@ -45,23 +46,7 @@ export default function OpenGraphImage() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-              <div
-                style={{
-                  width: 68,
-                  height: 68,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: "#15803D",
-                  border: "4px solid #111827",
-                  borderRadius: 18,
-                  color: "#FACC15",
-                  fontSize: 40,
-                  fontWeight: 900,
-                }}
-              >
-                U
-              </div>
+              <UnilakMartLogo width={72} height={72} />
               <div
                 style={{
                   fontSize: 34,

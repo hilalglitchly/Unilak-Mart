@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
+import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 
 function DesktopNavLinks({
@@ -372,9 +373,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               href="/"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl py-0.5 pr-1 lg:gap-2.5"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#15803D] text-sm font-extrabold text-[#FACC15] lg:h-10 lg:w-10 lg:text-lg">
-                U
-              </span>
+              <UnilakMartLogo className="h-9 w-9 shrink-0 lg:h-10 lg:w-10" />
               <span className="text-sm font-extrabold tracking-tight text-[#111827] min-[380px]:text-base xl:text-xl">
                 unilakmart<span className="max-[370px]:hidden">.id</span>
               </span>
@@ -812,9 +811,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-2.5">
               <div className="inline-flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-[#111827] bg-[#15803D] text-sm font-extrabold text-[#FACC15]">
-                  U
-                </span>
+                <UnilakMartLogo className="h-9 w-9 shrink-0" />
                 <span className="text-base font-extrabold tracking-tight text-[#111827]">
                   unilakmart.id
                 </span>

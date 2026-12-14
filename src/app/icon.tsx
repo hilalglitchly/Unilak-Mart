@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 
 export const size = {
   width: 192,
@@ -17,16 +18,9 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#15803D",
-          border: "14px solid #111827",
-          borderRadius: 40,
-          color: "#FACC15",
-          fontSize: 112,
-          fontWeight: 900,
-          fontFamily: "sans-serif",
         }}
       >
-        U
+        <UnilakMartLogo width={192} height={192} />
       </div>
     ),
     { ...size }

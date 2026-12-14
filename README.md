@@ -8,6 +8,10 @@
 
 <br />
 <div align="center">
+  <a href="https://unilak-mart.vercel.app">
+    <img src="public/logo.svg" alt="UnilakMart Logo" width="96" height="96" />
+  </a>
+
   <h1 align="center">UnilakMart</h1>
 
   <p align="center">
