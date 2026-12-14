@@ -34,7 +34,7 @@ export async function runMarketplaceMaintenance(
   const { data: overdueRows } = await adminClient
     .from("ktm_verifications")
     .select("id, user_id, photo_path")
-    .eq("status", "Ditolak")
+    .in("status", ["Terverifikasi", "Ditolak"])
     .is("photo_deleted_at", null)
     .not("photo_delete_due_at", "is", null)
     .lte("photo_delete_due_at", nowIso);
@@ -44,9 +44,17 @@ export async function runMarketplaceMaintenance(
   if (targets.length > 0) {
     const bucketPaths = targets
       .map((r) => r.photo_path)
-      .filter((p) => p.includes("/"));
+      .filter((p) => p.includes("/") && !p.includes("..") && !p.includes("\\"));
+
     if (bucketPaths.length > 0) {
-      await adminClient.storage.from("ktm-documents").remove(bucketPaths);
+      const { error: removeErr } = await adminClient.storage
+        .from("ktm-documents")
+        .remove(bucketPaths);
+      if (removeErr) {
+        throw new Error(
+          `Gagal menghapus foto KTM kedaluwarsa dari Storage: ${removeErr.message}`
+        );
+      }
       deletedRejectedKtmFiles = bucketPaths.length;
     }
 

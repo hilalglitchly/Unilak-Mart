@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -18,7 +19,7 @@ import {
   toggleUserSuspendedAction,
   toggleUserUmkmAction,
 } from "@/app/admin/actions";
-import { signOutAction } from "@/app/masuk/actions";
+import { finalizeDeletedAccountAction, signOutAction } from "@/app/masuk/actions";
 import type { MaintenanceSummary } from "@/lib/marketplace-maintenance";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
@@ -42,7 +43,6 @@ import {
   INITIAL_NOTIFICATIONS,
   INITIAL_ORDERS,
   INITIAL_PROFILE,
-  INITIAL_REGISTERED_NIMS,
   INITIAL_REPORTS,
   SAMPLE_PRODUCTS,
   extractListingPhotoPaths,
@@ -139,6 +139,10 @@ async function uploadListingPhotos(
         upsert: false,
       });
     if (uploadErr) {
+      const uploadedPaths = extractListingPhotoPaths(urls);
+      if (uploadedPaths.length > 0) {
+        await supabase.storage.from("listing-photos").remove(uploadedPaths);
+      }
       return {
         urls: [],
         error: `Gagal mengunggah foto listing ke-${i + 1}: ${uploadErr.message}`,
@@ -209,17 +213,9 @@ interface MarketplaceContextValue {
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   profile: UserProfile;
-  loginPreviewAccount: (input: { identifier: string }) => { ok: boolean; error?: string };
-  registerPreviewAccount: (input: {
-    nim: string;
-    name: string;
-    faculty: string;
-    prodi: string;
-    email: string;
-    wa: string;
-    pdpConsent: boolean;
-  }) => { ok: boolean; error?: string };
-  updateProfile: (patch: Partial<UserProfile>) => Promise<void> | void;
+  updateProfile: (
+    patch: Partial<UserProfile>
+  ) => Promise<{ ok: boolean; error?: string }>;
   submitKtmVerification: (input: {
     nim: string;
     name?: string;
@@ -408,7 +404,6 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const [myListingIds, setMyListingIds] = useState<string[]>(() =>
     liveSupabase ? [] : INITIAL_MY_LISTING_IDS
   );
-  const [registeredNims, setRegisteredNims] = useState<string[]>(INITIAL_REGISTERED_NIMS);
   const [savedIds, setSavedIds] = useState<string[]>(() =>
     liveSupabase ? [] : ["kopi-risol-umkm"]
   );
@@ -467,16 +462,18 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         await Promise.all([
           supabase.from("cod_spots").select("*").order("sort_order", { ascending: true }),
           supabase.from("categories").select("*").order("sort_order", { ascending: true }),
-          supabase.from("public_profiles").select("*"),
+          supabase.from("public_profiles").select("*").limit(500),
           supabase
             .from("listings")
             .select("*")
             .order("is_umkm", { ascending: false })
-            .order("created_at", { ascending: false }),
+            .order("created_at", { ascending: false })
+            .limit(200),
           supabase
             .from("reviews")
             .select("*")
-            .order("created_at", { ascending: false }),
+            .order("created_at", { ascending: false })
+            .limit(300),
           supabase.auth.getUser(),
         ]);
 
@@ -502,7 +499,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       }
 
       const listingRows = listingsRes.data ?? [];
-      if (listingRows.length > 0) {
+      if (!listingsRes.error) {
         setProducts(
           listingRows.map((row) =>
             mapDbListingToProduct(
@@ -519,20 +516,23 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       const uid = userRes.data.user?.id ?? null;
 
       if (uid) {
-        const [profileRes, savedRes, notifRes, ordersRes] = await Promise.all([
-          supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
-          supabase.from("saved_listings").select("listing_id").eq("user_id", uid),
-          supabase
-            .from("notifications")
-            .select("*")
-            .eq("user_id", uid)
-            .order("created_at", { ascending: false })
-            .limit(20),
-          supabase
-            .from("orders")
-            .select("*")
-            .order("created_at", { ascending: false }),
-        ]);
+        const [profileRes, savedRes, notifRes, ordersRes, waBatchRes] =
+          await Promise.all([
+            supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
+            supabase.from("saved_listings").select("listing_id").eq("user_id", uid),
+            supabase
+              .from("notifications")
+              .select("*")
+              .eq("user_id", uid)
+              .order("created_at", { ascending: false })
+              .limit(20),
+            supabase
+              .from("orders")
+              .select("*")
+              .order("created_at", { ascending: false })
+              .limit(100),
+            supabase.rpc("get_my_orders_counterparty_wa"),
+          ]);
 
         if (profileRes.data) {
           setProfile(mapDbProfileToUserProfile(profileRes.data));
@@ -554,22 +554,11 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
 
         const orderRows = ordersRes.data ?? [];
         const waMap = new Map<number, string>();
-        await Promise.all(
-          orderRows
-            .filter(
-              (o) =>
-                (o.buyer_id === uid || o.seller_id === uid) &&
-                (o.status === "Dijadwalkan" || o.status === "Sudah Diserahkan")
-            )
-            .map(async (o) => {
-              const { data: waRows } = await supabase.rpc(
-                "get_order_counterparty_wa",
-                { p_order_id: o.id }
-              );
-              const wa = waRows?.[0]?.counterparty_wa;
-              if (wa) waMap.set(o.id, wa);
-            })
-        );
+        for (const row of waBatchRes.data ?? []) {
+          if (row.counterparty_wa) {
+            waMap.set(row.order_id, row.counterparty_wa);
+          }
+        }
 
         const reviewByOrder = new Map(
           allReviews
@@ -593,15 +582,18 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
             supabase
               .from("ktm_verifications")
               .select("*")
-              .order("created_at", { ascending: false }),
+              .order("created_at", { ascending: false })
+              .limit(200),
             supabase
               .from("reports")
               .select("*")
-              .order("created_at", { ascending: false }),
+              .order("created_at", { ascending: false })
+              .limit(200),
             supabase
               .from("profiles")
               .select("*")
-              .order("created_at", { ascending: false }),
+              .order("created_at", { ascending: false })
+              .limit(200),
           ]);
           if (ktmRes.data) {
             setKtmQueue(
@@ -727,13 +719,13 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
     let activeChannel: ReturnType<typeof supabase.channel> | null = null;
 
-    const scheduleRefresh = () => {
+    const scheduleRefresh = (delayMs = 300) => {
       if (refreshTimer) clearTimeout(refreshTimer);
       // Gabungkan event beruntun (mis. transaksi order + stok + notifikasi) menjadi 1 refresh
       refreshTimer = setTimeout(() => {
         refreshTimer = null;
         void refreshSupabaseData();
-      }, 300);
+      }, delayMs);
     };
 
     const startRealtime = async () => {
@@ -753,23 +745,28 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         .channel(`unilakmart-realtime-${authUserId}`)
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "notifications" },
-          scheduleRefresh
+          {
+            event: "*",
+            schema: "public",
+            table: "notifications",
+            filter: `user_id=eq.${authUserId}`,
+          },
+          () => scheduleRefresh(300)
         )
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "orders" },
-          scheduleRefresh
+          () => scheduleRefresh(300)
         )
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "listings" },
-          scheduleRefresh
+          () => scheduleRefresh(1200)
         )
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "ktm_verifications" },
-          scheduleRefresh
+          () => scheduleRefresh(300)
         )
         .subscribe();
     };
@@ -1505,12 +1502,15 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const updateProfile = async (patch: Partial<UserProfile>) => {
+  const updateProfile = async (
+    patch: Partial<UserProfile>
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const previous = profile;
     setProfile((prev) => ({ ...prev, ...patch }));
 
     if (authUserId && isSupabaseConfigured()) {
       const supabase = createClient();
-      await supabase
+      const { error } = await supabase
         .from("profiles")
         .update({
           ...(patch.name !== undefined ? { name: patch.name } : {}),
@@ -1519,76 +1519,13 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
           ...(patch.wa !== undefined ? { wa: patch.wa } : {}),
         })
         .eq("id", authUserId);
-    }
-  };
 
-  const loginPreviewAccount = (input: { identifier: string }) => {
-    const clean = input.identifier.trim();
-    if (!clean) {
-      return { ok: false, error: "Masukkan NIM atau email Unilak yang terdaftar." };
+      if (error) {
+        setProfile(previous);
+        return { ok: false, error: error.message };
+      }
     }
-    const isEmail = clean.includes("@");
-    setProfile((prev) => ({
-      ...prev,
-      nim: isEmail ? prev.nim || "2255201045" : clean,
-      email: isEmail ? clean : prev.email || `${clean}@student.unilak.ac.id`,
-      name:
-        prev.deletedAt || !prev.name
-          ? "Mahasiswa Unilak (Pratinjau)"
-          : prev.name,
-      ktmStatus: prev.deletedAt ? "Terverifikasi" : prev.ktmStatus,
-      deletedAt: undefined,
-    }));
-    pushNotification(
-      "Masuk Akun Berhasil (Mode Pratinjau)",
-      `Sesi pratinjau aktif untuk ${clean}.`,
-      "/profil"
-    );
-    return { ok: true };
-  };
 
-  const registerPreviewAccount = (input: {
-    nim: string;
-    name: string;
-    faculty: string;
-    prodi: string;
-    email: string;
-    wa: string;
-    pdpConsent: boolean;
-  }) => {
-    const cleanNim = input.nim.trim();
-    if (registeredNims.includes(cleanNim)) {
-      return {
-        ok: false,
-        error:
-          "NIM ini sudah dipakai pada akun lain. Satu NIM hanya diperbolehkan untuk satu akun.",
-      };
-    }
-    if (!input.pdpConsent) {
-      return {
-        ok: false,
-        error:
-          "Persetujuan UU PDP wajib dicentang sebelum mendaftar di UnilakMart.",
-      };
-    }
-    setRegisteredNims((prev) => [...prev, cleanNim]);
-    setProfile({
-      nim: cleanNim,
-      name: input.name.trim(),
-      faculty: input.faculty,
-      prodi: input.prodi.trim(),
-      email: input.email.trim(),
-      wa: input.wa.trim(),
-      pdpConsent: true,
-      isUmkm: false,
-      ktmStatus: "Belum Verifikasi",
-      ktmPhotoName: "",
-    });
-    pushNotification(
-      "Pendaftaran Berhasil & Email Verifikasi Terkirim",
-      "Lanjutkan unggah foto KTM di halaman Profil agar akun menjadi Terverifikasi.",
-      "/profil"
-    );
     return { ok: true };
   };
 
@@ -1605,6 +1542,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   }): Promise<{ ok: boolean; error?: string }> => {
     if (authUserId && isSupabaseConfigured()) {
       const supabase = createClient();
+      let uploadedPath: string | null = null;
       let storedPath = input.photoName || `${authUserId}/ktm-submitted.jpg`;
 
       if (input.photoFile) {
@@ -1637,6 +1575,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
             error: `Gagal mengunggah foto KTM ke bucket privat: ${uploadErr.message}`,
           };
         }
+        uploadedPath = filePath;
         storedPath = filePath;
       }
 
@@ -1651,6 +1590,9 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       });
 
       if (rpcErr) {
+        if (uploadedPath) {
+          await supabase.storage.from("ktm-documents").remove([uploadedPath]);
+        }
         return { ok: false, error: rpcErr.message };
       }
 
@@ -1701,6 +1643,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       if (error) {
         return { ok: false, error: error.message };
       }
+      await finalizeDeletedAccountAction();
       await signOutAccount();
       return { ok: true };
     }
@@ -1749,7 +1692,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       if (error) {
         return { ok: false, error: error.message };
       }
-      await deleteApprovedKtmObjectAction(item.photoLabel);
+      await deleteApprovedKtmObjectAction(item.photoLabel, item.dbId);
       await refreshSupabaseData();
       return { ok: true };
     }
@@ -1884,10 +1827,13 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     if (authUserId && targetReport.dbId && isSupabaseConfigured()) {
       const supabase = createClient();
       if (action === "hide" && targetReport.targetType === "Listing") {
-        await supabase
+        const { error: hideErr } = await supabase
           .from("listings")
           .update({ status: "Disembunyikan" })
           .eq("slug", targetReport.targetId);
+        if (hideErr) {
+          return { ok: false, error: hideErr.message };
+        }
       }
       const { error } = await supabase
         .from("reports")
@@ -2051,65 +1997,95 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     };
   };
 
-  const value: MarketplaceContextValue = {
-    authUserId,
-    supabaseReady,
-    refreshSupabaseData,
-    signOutAccount,
-    products,
-    savedIds,
-    toggleSave,
-    searchQuery,
-    setSearchQuery,
-    activeCategory,
-    setActiveCategory,
-    selectedFaculty,
-    setSelectedFaculty,
-    onlySaved,
-    setOnlySaved,
-    orders,
-    createOrder,
-    updateOrderStatus,
-    addOrderReview,
-    addListing,
-    myListingIds,
-    updateMyListing,
-    deleteMyListing,
-    toggleListingStockZero,
-    hideListingByAdmin,
-    notifications,
-    markNotificationRead,
-    markAllNotificationsRead,
-    profile,
-    loginPreviewAccount,
-    registerPreviewAccount,
-    updateProfile,
-    submitKtmVerification,
-    deleteOwnAccount,
-    ktmQueue,
-    approveKtm,
-    rejectKtm,
-    reports,
-    submitReport,
-    resolveReport,
-    codSpots,
-    toggleCodSpot,
-    addCodSpot,
-    categoryRefs,
-    toggleCategoryActive,
-    adminUsers,
-    toggleUserUmkm,
-    toggleUserSuspended,
-    runMaintenance,
-    locale,
-    toggleLocale,
-    resolvedTheme,
-    themePreference,
-    toggleTheme,
-    resetThemeToSystem,
-    toastMessage,
-    showToast,
-  };
+  const value: MarketplaceContextValue = useMemo(
+    () => ({
+      authUserId,
+      supabaseReady,
+      refreshSupabaseData,
+      signOutAccount,
+      products,
+      savedIds,
+      toggleSave,
+      searchQuery,
+      setSearchQuery,
+      activeCategory,
+      setActiveCategory,
+      selectedFaculty,
+      setSelectedFaculty,
+      onlySaved,
+      setOnlySaved,
+      orders,
+      createOrder,
+      updateOrderStatus,
+      addOrderReview,
+      addListing,
+      myListingIds,
+      updateMyListing,
+      deleteMyListing,
+      toggleListingStockZero,
+      hideListingByAdmin,
+      notifications,
+      markNotificationRead,
+      markAllNotificationsRead,
+      profile,
+      updateProfile,
+      submitKtmVerification,
+      deleteOwnAccount,
+      ktmQueue,
+      approveKtm,
+      rejectKtm,
+      reports,
+      submitReport,
+      resolveReport,
+      codSpots,
+      toggleCodSpot,
+      addCodSpot,
+      categoryRefs,
+      toggleCategoryActive,
+      adminUsers,
+      toggleUserUmkm,
+      toggleUserSuspended,
+      runMaintenance,
+      locale,
+      toggleLocale,
+      resolvedTheme,
+      themePreference,
+      toggleTheme,
+      resetThemeToSystem,
+      toastMessage,
+      showToast,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      authUserId,
+      supabaseReady,
+      refreshSupabaseData,
+      signOutAccount,
+      products,
+      savedIds,
+      searchQuery,
+      activeCategory,
+      selectedFaculty,
+      onlySaved,
+      orders,
+      myListingIds,
+      notifications,
+      profile,
+      ktmQueue,
+      reports,
+      codSpots,
+      categoryRefs,
+      adminUsers,
+      locale,
+      toggleLocale,
+      resolvedTheme,
+      themePreference,
+      toggleTheme,
+      resetThemeToSystem,
+      toastMessage,
+      showToast,
+    ]
+  );
 
   return (
     <MarketplaceContext.Provider value={value}>

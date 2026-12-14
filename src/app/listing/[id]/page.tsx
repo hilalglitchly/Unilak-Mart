@@ -45,7 +45,7 @@ async function fetchListingMetadataSummary(
         .from("listings")
         .select("title, description, price, condition, faculty, is_umkm, photos")
         .eq("slug", slug)
-        .eq("status", "Aktif")
+        .in("status", ["Aktif", "Terjual"])
         .maybeSingle();
 
       if (data) {

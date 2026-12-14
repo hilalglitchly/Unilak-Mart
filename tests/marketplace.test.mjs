@@ -70,21 +70,25 @@ test("runMarketplaceMaintenance invokes lifecycle RPC and purges overdue rejecte
       if (table === "ktm_verifications") {
         return {
           select: () => ({
-            eq: () => ({
-              is: () => ({
-                not: () => ({
-                  lte: async () => ({
-                    data: [
-                      {
-                        id: "ktm-row-1",
-                        user_id: "user-123",
-                        photo_path: "user-123/ktm-old.jpg",
-                      },
-                    ],
+            in: (col, vals) => {
+              assert.equal(col, "status");
+              assert.deepEqual(vals, ["Terverifikasi", "Ditolak"]);
+              return {
+                is: () => ({
+                  not: () => ({
+                    lte: async () => ({
+                      data: [
+                        {
+                          id: "ktm-row-1",
+                          user_id: "user-123",
+                          photo_path: "user-123/ktm-old.jpg",
+                        },
+                      ],
+                    }),
                   }),
                 }),
-              }),
-            }),
+              };
+            },
           }),
           update: (values) => ({
             in: async (_col, ids) => {
@@ -241,4 +245,74 @@ test("catalog URL query helpers, price filter, and image optimizer check work cl
   );
   assert.equal(isOptimizableImageUrl("data:image/jpeg;base64,/9j/4AAQ"), false);
   assert.equal(isOptimizableImageUrl("https://evil.example/a.jpg"), false);
+});
+
+test("runMarketplaceMaintenance does not mark KTM deleted when Storage removal fails", async () => {
+  let updatedDeletedAt = false;
+  const mockAdminClient = {
+    rpc: async () => ({ data: { expired_orders: 0, completed_orders: 0 }, error: null }),
+    from: (table) => {
+      if (table === "ktm_verifications") {
+        return {
+          select: () => ({
+            in: () => ({
+              is: () => ({
+                not: () => ({
+                  lte: async () => ({
+                    data: [
+                      {
+                        id: "ktm-fail-1",
+                        user_id: "user-9",
+                        photo_path: "user-9/ktm.jpg",
+                      },
+                    ],
+                  }),
+                }),
+              }),
+            }),
+          }),
+          update: () => ({
+            in: async () => {
+              updatedDeletedAt = true;
+              return { error: null };
+            },
+          }),
+        };
+      }
+      throw new Error(`Unexpected table: ${table}`);
+    },
+    storage: {
+      from: () => ({
+        remove: async () => ({ error: { message: "storage unavailable" } }),
+      }),
+    },
+  };
+
+  await assert.rejects(() => runMarketplaceMaintenance(mockAdminClient), /storage unavailable/i);
+  assert.equal(updatedDeletedAt, false);
+});
+
+test("auth actions, cron route, and hardening SQL enforce security invariants", () => {
+  const authActions = fs.readFileSync(
+    path.join(ROOT, "src/app/masuk/actions.ts"),
+    "utf8"
+  );
+  assert.doesNotMatch(authActions, /\.ilike\(\s*["']identifier_number["']/);
+  assert.match(authActions, /profile\.deleted_at !== null \|\| profile\.is_suspended/);
+  assert.match(authActions, /finalizeDeletedAccountAction/);
+
+  const cronRoute = fs.readFileSync(
+    path.join(ROOT, "src/app/api/cron/maintenance/route.ts"),
+    "utf8"
+  );
+  assert.match(cronRoute, /timingSafeEqual/);
+
+  const hardeningSql = fs.readFileSync(
+    path.join(ROOT, "supabase/migrations/20261214000001_audit_security_hardening.sql"),
+    "utf8"
+  );
+  assert.match(hardeningSql, /p_quantity > 50/);
+  assert.match(hardeningSql, /Asia\/Jakarta/);
+  assert.match(hardeningSql, /position\(expected_prefix in clean_photo\)/);
+  assert.match(hardeningSql, /get_my_orders_counterparty_wa/);
 });

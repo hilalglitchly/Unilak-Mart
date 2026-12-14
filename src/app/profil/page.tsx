@@ -273,7 +273,9 @@ function ProfilIdentityForm({
   profile: UserProfile;
   authUserId: string | null;
   locale: AppLocale;
-  onSaveProfile: (patch: Partial<UserProfile>) => Promise<void> | void;
+  onSaveProfile: (
+    patch: Partial<UserProfile>
+  ) => Promise<{ ok: boolean; error?: string }>;
   onSubmitKtm: (input: {
     nim: string;
     name?: string;
@@ -366,12 +368,22 @@ function ProfilIdentityForm({
 
   const handleSaveProfileOnly = async () => {
     setFormError("");
-    await onSaveProfile({
+    setSaveMessage("");
+    const res = await onSaveProfile({
       name: name.trim() || profile.name,
       prodi: prodi.trim() || profile.prodi,
       faculty,
       wa: wa.trim() || profile.wa,
     });
+    if (!res.ok) {
+      setFormError(
+        res.error ??
+          (isEn
+            ? "Failed to save profile changes."
+            : "Gagal menyimpan perubahan profil.")
+      );
+      return;
+    }
     setSaveMessage(
       authUserId
         ? isEn

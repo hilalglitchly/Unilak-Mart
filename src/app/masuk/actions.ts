@@ -5,6 +5,8 @@ import { createAdminClient, createClient } from "@/lib/supabase/server";
 const NEUTRAL_LOGIN_ERROR =
   "NIM/email atau kata sandi salah, atau email akun belum diverifikasi.";
 
+const NIM_PATTERN = /^\d{8,14}$/;
+
 function getSiteUrl() {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
@@ -12,6 +14,20 @@ function getSiteUrl() {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "http://localhost:3000");
   return raw.replace(/\/$/, "");
+}
+
+async function resolveActiveEmailByNim(cleanNim: string): Promise<string | null> {
+  if (!NIM_PATTERN.test(cleanNim)) return null;
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const { data } = await admin
+    .from("profiles")
+    .select("email")
+    .eq("identifier_number", cleanNim)
+    .is("deleted_at", null)
+    .eq("is_suspended", false)
+    .maybeSingle();
+  return data?.email ?? null;
 }
 
 export async function signInWithIdentifierAction(input: {
@@ -40,30 +56,36 @@ export async function signInWithIdentifierAction(input: {
       };
     }
 
-    const { data } = await admin
-      .from("profiles")
-      .select("email")
-      .ilike("identifier_number", clean)
-      .is("deleted_at", null)
-      .eq("is_suspended", false)
-      .maybeSingle();
-
-    if (!data?.email) {
+    const emailFromNim = await resolveActiveEmailByNim(clean);
+    if (!emailFromNim) {
       return { ok: false, error: NEUTRAL_LOGIN_ERROR };
     }
-    resolvedEmail = data.email;
+    resolvedEmail = emailFromNim;
   }
 
   try {
     const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
       email: resolvedEmail,
       password,
     });
 
-    if (error) {
+    if (error || !authData.user) {
       return { ok: false, error: NEUTRAL_LOGIN_ERROR };
     }
+
+    // Pastikan akun yang ditangguhkan atau sudah dihapus mandiri tidak bisa masuk via email maupun NIM
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("deleted_at, is_suspended")
+      .eq("id", authData.user.id)
+      .maybeSingle();
+
+    if (profile && (profile.deleted_at !== null || profile.is_suspended)) {
+      await supabase.auth.signOut();
+      return { ok: false, error: NEUTRAL_LOGIN_ERROR };
+    }
+
     return { ok: true };
   } catch {
     return {
@@ -208,20 +230,9 @@ export async function resetPasswordAction(input: {
     };
   }
 
-  let targetEmail: string | null = clean.includes("@") ? clean.toLowerCase() : null;
-  if (!targetEmail) {
-    const admin = createAdminClient();
-    if (admin) {
-      const { data } = await admin
-        .from("profiles")
-        .select("email")
-        .ilike("identifier_number", clean)
-        .is("deleted_at", null)
-        .eq("is_suspended", false)
-        .maybeSingle();
-      targetEmail = data?.email ?? null;
-    }
-  }
+  const targetEmail = clean.includes("@")
+    ? clean.toLowerCase()
+    : await resolveActiveEmailByNim(clean);
 
   if (targetEmail) {
     try {
@@ -248,20 +259,9 @@ export async function resendVerificationEmailAction(input: {
     };
   }
 
-  let targetEmail: string | null = clean.includes("@") ? clean.toLowerCase() : null;
-  if (!targetEmail) {
-    const admin = createAdminClient();
-    if (admin) {
-      const { data } = await admin
-        .from("profiles")
-        .select("email")
-        .ilike("identifier_number", clean)
-        .is("deleted_at", null)
-        .eq("is_suspended", false)
-        .maybeSingle();
-      targetEmail = data?.email ?? null;
-    }
-  }
+  const targetEmail = clean.includes("@")
+    ? clean.toLowerCase()
+    : await resolveActiveEmailByNim(clean);
 
   if (targetEmail) {
     try {
@@ -278,6 +278,55 @@ export async function resendVerificationEmailAction(input: {
     }
   }
 
+  return { ok: true };
+}
+
+export async function finalizeDeletedAccountAction(): Promise<{ ok: boolean }> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const admin = createAdminClient();
+      if (admin) {
+        const { data: prof } = await admin
+          .from("profiles")
+          .select("deleted_at")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (prof?.deleted_at) {
+          const { data: ktmRows } = await admin
+            .from("ktm_verifications")
+            .select("photo_path")
+            .eq("user_id", user.id)
+            .is("photo_deleted_at", null);
+          const ktmPaths = (ktmRows ?? [])
+            .map((r) => r.photo_path)
+            .filter((p) => p.startsWith(`${user.id}/`) && !p.includes(".."));
+          if (ktmPaths.length > 0) {
+            const { error: rmErr } = await admin.storage
+              .from("ktm-documents")
+              .remove(ktmPaths);
+            if (!rmErr) {
+              await admin
+                .from("ktm_verifications")
+                .update({ photo_deleted_at: new Date().toISOString() })
+                .eq("user_id", user.id)
+                .is("photo_deleted_at", null);
+            }
+          }
+          await admin.auth.admin.updateUserById(user.id, {
+            ban_duration: "876000h",
+          });
+        }
+      }
+      await supabase.auth.signOut();
+    }
+  } catch {
+    // Tetap lanjutkan pembersihan sesi klien
+  }
   return { ok: true };
 }
 

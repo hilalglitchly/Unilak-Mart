@@ -924,8 +924,6 @@ export const INITIAL_REPORTS: ReportItem[] = [
 
 export const INITIAL_MY_LISTING_IDS = ["tas-lipat-kos", "headphone-coding"];
 
-export const INITIAL_REGISTERED_NIMS = ["2355201000", "2461201000"];
-
 export const INITIAL_PROFILE: UserProfile = {
   nim: "",
   name: "Mahasiswa Unilak (Pratinjau)",

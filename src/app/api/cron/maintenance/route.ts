@@ -1,11 +1,20 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { runMarketplaceMaintenance } from "@/lib/marketplace-maintenance";
 import { createAdminClient } from "@/lib/supabase/server";
 
+function isAuthorizedBearer(authHeader: string | null, expectedSecret: string): boolean {
+  const expected = `Bearer ${expectedSecret}`;
+  if (!authHeader) return false;
+  const a = Buffer.from(authHeader, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 async function handleMaintenanceRequest(request: NextRequest) {
   const expectedSecret = process.env.CRON_SECRET?.trim();
   const authHeader = request.headers.get("authorization");
-  if (expectedSecret && authHeader !== `Bearer ${expectedSecret}`) {
+  if (expectedSecret && !isAuthorizedBearer(authHeader, expectedSecret)) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   if (!expectedSecret && process.env.NODE_ENV === "production") {

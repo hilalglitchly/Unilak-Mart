@@ -706,6 +706,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_my_orders_counterparty_wa: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          counterparty_name: string
+          counterparty_wa: string
+          order_id: number
+        }[]
+      }
       run_marketplace_maintenance: { Args: never; Returns: Json }
       submit_ktm_request: {
         Args: {

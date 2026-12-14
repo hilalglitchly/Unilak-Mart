@@ -38,13 +38,36 @@ async function assertAdminCaller() {
   };
 }
 
+function isSafeKtmPhotoPath(photoPath: string): boolean {
+  const clean = photoPath.trim();
+  return (
+    clean.includes("/") &&
+    !clean.startsWith("/") &&
+    !clean.includes("..") &&
+    !clean.includes("\\")
+  );
+}
+
 export async function getAdminKtmSignedUrlAction(
   photoPath: string
 ): Promise<{ ok: boolean; url?: string; error?: string }> {
+  if (!isSafeKtmPhotoPath(photoPath)) {
+    return { ok: false, error: "Path foto KTM tidak valid." };
+  }
   const auth = await assertAdminCaller();
   if (!auth.ok) return { ok: false, error: auth.error };
 
   const client = auth.admin ?? auth.supabase;
+  const { data: verifRow } = await client
+    .from("ktm_verifications")
+    .select("id")
+    .eq("photo_path", photoPath)
+    .limit(1)
+    .maybeSingle();
+  if (!verifRow) {
+    return { ok: false, error: "Berkas foto KTM tidak terdaftar pada antrean verifikasi." };
+  }
+
   const { data, error } = await client.storage
     .from("ktm-documents")
     .createSignedUrl(photoPath, 120);
@@ -59,15 +82,26 @@ export async function getAdminKtmSignedUrlAction(
 }
 
 export async function deleteApprovedKtmObjectAction(
-  photoPath: string
+  photoPath: string,
+  verificationId?: number
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!photoPath.includes("/")) {
+  if (!isSafeKtmPhotoPath(photoPath)) {
     return { ok: true };
   }
   const auth = await assertAdminCaller();
   if (!auth.ok) return { ok: false, error: auth.error };
 
   const client = auth.admin ?? auth.supabase;
+  const { data: verifRow } = await client
+    .from("ktm_verifications")
+    .select("id")
+    .eq("photo_path", photoPath)
+    .limit(1)
+    .maybeSingle();
+  if (!verifRow) {
+    return { ok: false, error: "Berkas foto KTM tidak terdaftar pada antrean verifikasi." };
+  }
+
   const { error } = await client.storage
     .from("ktm-documents")
     .remove([photoPath]);
@@ -75,6 +109,13 @@ export async function deleteApprovedKtmObjectAction(
   if (error) {
     return { ok: false, error: error.message };
   }
+
+  const targetId = verificationId ?? verifRow.id;
+  await client
+    .from("ktm_verifications")
+    .update({ photo_deleted_at: new Date().toISOString() })
+    .eq("id", targetId);
+
   return { ok: true };
 }
 
