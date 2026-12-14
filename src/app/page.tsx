@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ModalDialog, ProductIllustration } from "@/components/CartoonVisuals";
+import { HeroCodIllustration } from "@/components/HeroCodIllustration";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
@@ -606,139 +607,7 @@ export default function Home() {
           </div>
 
           <div className="hidden justify-center md:flex md:col-span-5">
-            <svg
-              viewBox="0 0 420 340"
-              className="hero-reveal h-auto w-full max-w-[250px] lg:max-w-[350px]"
-              role="img"
-              aria-label="Ilustrasi kartun mahasiswa Unilak membawa tas belanja COD Kampus dan laptop"
-            >
-              <circle
-                cx="220"
-                cy="170"
-                r="138"
-                fill="#DCFCE7"
-                stroke="#111827"
-                strokeWidth="3"
-                className="svg-hero-halo"
-              />
-              <circle cx="172" cy="86" r="46" fill="#111827" className="svg-dark-shape" />
-              <circle cx="152" cy="126" r="52" fill="#111827" className="svg-dark-shape" />
-              <circle cx="226" cy="122" r="48" fill="#111827" className="svg-dark-shape" />
-              <path
-                d="M134 170 L248 170 C282 170 304 200 314 256 L322 318 L92 318 L100 256 C108 200 120 170 134 170 Z"
-                fill="#FACC15"
-                stroke="#111827"
-                strokeWidth="3.5"
-                className="svg-stroke-edge"
-              />
-              <path
-                d="M174 170 L224 170 L218 318 L180 318 Z"
-                fill="#FFFFFF"
-                stroke="#111827"
-                strokeWidth="3"
-              />
-              <rect
-                x="186"
-                y="138"
-                width="26"
-                height="36"
-                rx="8"
-                fill="#FFFFFF"
-                stroke="#111827"
-                strokeWidth="3"
-              />
-              <ellipse
-                cx="199"
-                cy="104"
-                rx="38"
-                ry="44"
-                fill="#FFFFFF"
-                stroke="#111827"
-                strokeWidth="3.5"
-              />
-              <path
-                d="M160 92 C168 68 192 58 222 64 C236 68 242 82 240 94 C220 82 200 78 180 88 C170 94 164 94 160 92 Z"
-                fill="#111827"
-              />
-              <circle cx="188" cy="103" r="4" fill="#111827" />
-              <circle cx="212" cy="103" r="4" fill="#111827" />
-              <path
-                d="M190 120 C196 128 206 128 210 120"
-                fill="none"
-                stroke="#111827"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-              <ellipse
-                cx="158"
-                cy="107"
-                rx="10"
-                ry="16"
-                fill="#15803D"
-                stroke="#111827"
-                strokeWidth="2.5"
-                className="svg-stroke-edge"
-              />
-              <ellipse
-                cx="240"
-                cy="107"
-                rx="10"
-                ry="16"
-                fill="#15803D"
-                stroke="#111827"
-                strokeWidth="2.5"
-                className="svg-stroke-edge"
-              />
-              <rect x="66" y="196" width="110" height="122" rx="12" fill="#111827" className="svg-dark-shadow" />
-              <rect
-                x="62"
-                y="192"
-                width="110"
-                height="122"
-                rx="12"
-                fill="#15803D"
-                stroke="#111827"
-                strokeWidth="3"
-                className="svg-stroke-edge"
-              />
-              <circle
-                cx="117"
-                cy="242"
-                r="21"
-                fill="#FACC15"
-                stroke="#111827"
-                strokeWidth="2.5"
-              />
-              <text
-                x="117"
-                y="247"
-                textAnchor="middle"
-                fill="#111827"
-                fontSize="13"
-                fontWeight="bold"
-              >
-                UM
-              </text>
-              <text
-                x="117"
-                y="289"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize="11"
-                fontWeight="bold"
-              >
-                COD KAMPUS
-              </text>
-              <path
-                d="M270 232 L386 232 L370 308 L254 308 Z"
-                fill="#111827"
-                stroke="#111827"
-                strokeWidth="3"
-                className="svg-dark-shape"
-              />
-              <circle cx="320" cy="270" r="8" fill="#FACC15" />
-              <rect x="232" y="306" width="156" height="11" rx="5" fill="#111827" className="svg-dark-shape" />
-            </svg>
+            <HeroCodIllustration />
           </div>
         </div>
       </section>

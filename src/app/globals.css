@@ -590,6 +590,16 @@ html.dark .svg-dark-shadow,
   fill: #333333;
 }
 
+html.dark .svg-campus-wall,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .svg-campus-wall {
+  fill: #1b2821;
+}
+
+html.dark .svg-campus-ground,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .svg-campus-ground {
+  fill: #102418;
+}
+
 /* Native View Transitions & GPU-composited micro-animations (respecting prefers-reduced-motion) */
 ::view-transition {
   pointer-events: none;
