@@ -145,14 +145,14 @@ function MobileBottomNav({
     <nav
       aria-label="Navigasi bawah mobile"
       style={{ viewTransitionName: "site-bottom-nav" }}
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#111827] bg-white pt-1.5 pr-[max(0.5rem,env(safe-area-inset-right,0px))] pb-[max(0.45rem,env(safe-area-inset-bottom,0px))] pl-[max(0.5rem,env(safe-area-inset-left,0px))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 select-none border-t-2 border-[#111827] bg-white pt-1.5 pr-[max(0.5rem,env(safe-area-inset-right,0px))] pb-[max(0.45rem,env(safe-area-inset-bottom,0px))] pl-[max(0.5rem,env(safe-area-inset-left,0px))] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
         <li>
           <Link
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 ${
+            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-transform active:scale-95 ${
               pathname === "/"
                 ? "bg-[#DCFCE7] text-[#14532D] ring-1 ring-[#111827]"
                 : "text-[#111827] hover:bg-[#F0FDF4]"
@@ -182,7 +182,7 @@ function MobileBottomNav({
                 document.getElementById("cari-produk")?.focus();
               }
             }}
-            className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[#111827] hover:bg-[#F0FDF4]"
+            className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[#111827] transition-transform hover:bg-[#F0FDF4] active:scale-95"
           >
             <svg
               viewBox="0 0 20 20"
@@ -205,7 +205,7 @@ function MobileBottomNav({
           <Link
             href="/jual"
             aria-current={isActivePath("/jual") ? "page" : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-[#111827] px-1 py-1 ${
+            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-[#111827] px-1 py-1 transition-transform active:scale-95 ${
               isActivePath("/jual")
                 ? "bg-[#15803D] text-white"
                 : "bg-[#FACC15] text-[#111827]"
@@ -238,7 +238,7 @@ function MobileBottomNav({
                 : undefined
             }
             aria-current={isActivePath("/pesanan") ? "page" : undefined}
-            className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 ${
+            className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-transform active:scale-95 ${
               isActivePath("/pesanan")
                 ? "bg-[#DCFCE7] text-[#14532D] ring-1 ring-[#111827]"
                 : "text-[#111827] hover:bg-[#F0FDF4]"
@@ -273,7 +273,7 @@ function MobileBottomNav({
           <Link
             href={accountHref}
             aria-current={accountActive ? "page" : undefined}
-            className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 ${
+            className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-transform active:scale-95 ${
               accountActive
                 ? "bg-[#DCFCE7] text-[#14532D] ring-1 ring-[#111827]"
                 : "text-[#111827] hover:bg-[#F0FDF4]"
@@ -455,10 +455,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     return () => ro.disconnect();
   }, []);
 
-  // WCAG 1.4.13: izinkan tombol Escape menutup tooltip .icon-tip tanpa memindahkan fokus/kursor
+  // WCAG 1.4.13: izinkan tombol Escape menutup tooltip .icon-tip & menu mobile tanpa memindahkan fokus
   useEffect(() => {
     const dismissTips = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      setMobileMenuOpen(false);
       document
         .querySelectorAll<HTMLElement>(".icon-tip:hover, .icon-tip:focus-visible")
         .forEach((el) => {
@@ -510,15 +511,15 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         style={{ viewTransitionName: "site-header" }}
         className="border-b-2 border-[#111827] bg-white lg:sticky lg:top-0 lg:z-40"
       >
-        <div className="mx-auto max-w-[1440px] px-3 py-2.5 sm:px-5 lg:px-10">
-          <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 xl:gap-4">
+        <div className="mx-auto max-w-[1440px] px-3 py-2 sm:px-5 lg:px-10 lg:py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 xl:gap-4">
             <Link
               href="/"
-              className="group inline-flex min-h-11 items-center gap-1.5 rounded-xl py-0.5 pr-1 lg:gap-2.5"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-xl py-0.5 pr-1 lg:gap-2.5"
             >
               <UnilakMartLogo className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105 lg:h-10 lg:w-10" />
-              <span className="text-sm font-extrabold tracking-tight text-[#111827] min-[380px]:text-base xl:text-xl">
-                unilakmart<span className="max-[370px]:hidden">.id</span>
+              <span className="text-base font-extrabold tracking-tight text-[#111827] xl:text-xl">
+                unilakmart.id
               </span>
             </Link>
 
@@ -583,7 +584,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             </search>
 
             {/* Navigasi Utama + Bahasa ID/EN + Tema Dark/Light + Lonceng Notifikasi + Akun */}
-            <div className="order-2 flex items-center gap-1 lg:order-3 lg:gap-2">
+            <div className="order-2 flex items-center gap-1.5 lg:order-3 lg:gap-2">
               <Suspense
                 fallback={
                   <div className="hidden items-center gap-1.5 md:flex">
@@ -605,7 +606,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                 />
               </Suspense>
 
-              {/* Toggle Bahasa ID / EN */}
+              {/* Toggle Bahasa ID / EN (desktop/tablet; di mobile tersedia di dalam Menu) */}
               <button
                 id="btn-toggle-bahasa"
                 type="button"
@@ -616,7 +617,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     ? "Switch language to Bahasa Indonesia (currently EN)"
                     : "Ubah bahasa ke Bahasa Inggris (saat ini ID)"
                 }
-                className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-[#111827] bg-white px-2 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px] lg:px-2.5"
+                className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-[#111827] bg-white px-2 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px] md:inline-flex lg:px-2.5"
               >
                 <svg
                   viewBox="0 0 20 20"
@@ -657,7 +658,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                       : "Mode Gelap"
                 }
                 data-tip-pos="bottom"
-                className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px]"
+                className="icon-tip hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px] md:inline-flex"
               >
                 {isDark ? (
                   <svg
@@ -958,9 +959,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+        {children}
+      </div>
 
-      <footer className="border-t-2 border-[#111827] bg-[#F8FAFC] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
+      <footer className="site-web-footer hidden border-t-2 border-[#111827] bg-[#F8FAFC] md:block md:pb-8">
         <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-8 pb-2 sm:px-6 lg:px-10">
           <Suspense fallback={null}>
             <FooterCtaBanner locale={locale} />

@@ -57,10 +57,10 @@ function ListingCard({
 
   if (compact) {
     return (
-      <article className="flex w-[min(82%,320px)] shrink-0 snap-start items-center gap-3 rounded-2xl border-2 border-[#111827] bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#111827] md:w-auto md:max-w-none">
+      <article className="flex w-[min(85%,320px)] shrink-0 snap-start items-center gap-3 rounded-2xl border-2 border-[#111827] bg-white p-3 transition-all hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#111827] md:w-auto md:max-w-none">
         <Link
           href={`/listing/${item.id}`}
-          className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#111827] ${
+          className={`flex h-22 w-22 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#111827] ${
             item.uploadedImages && item.uploadedImages[0] ? "p-0" : "p-2"
           } ${item.cardBg}`}
           aria-label={isEn ? `View details for ${item.title}` : `Lihat detail ${item.title}`}
@@ -72,7 +72,7 @@ function ListingCard({
               alt={isEn ? `Photo of ${item.title}` : `Foto ${item.title}`}
               width={96}
               height={96}
-              sizes="80px"
+              sizes="88px"
               className="h-full w-full object-cover"
             />
           ) : (
@@ -100,15 +100,15 @@ function ListingCard({
               {item.title}
             </Link>
           </h3>
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <span className="truncate text-xs font-medium text-[#475569]">
-              {item.sellerName}
-            </span>
+          <p className="truncate text-xs font-medium text-[#475569]">
+            {item.sellerName}
+          </p>
+          <div className="pt-0.5">
             <button
               type="button"
               disabled={isSoldOut}
               onClick={() => onOrderCod(item)}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[#111827] bg-[#15803D] px-3.5 text-xs font-bold text-white hover:bg-[#166534] disabled:bg-[#E2E8F0] disabled:text-[#334155]"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[#111827] bg-[#15803D] px-3.5 text-xs font-bold text-white hover:bg-[#166534] disabled:bg-[#E2E8F0] disabled:text-[#334155] sm:w-auto"
             >
               {isSoldOut
                 ? isEn
@@ -562,46 +562,46 @@ export default function Home() {
   return (
     <main
       id="konten-utama"
-      className="mx-auto max-w-[1440px] space-y-8 px-4 py-5 sm:space-y-12 sm:px-6 lg:px-10 lg:py-8"
+      className="mx-auto max-w-[1440px] space-y-6 px-3.5 py-4 sm:space-y-12 sm:px-6 sm:py-6 lg:px-10 lg:py-8"
     >
-      {/* SECTION 1: HERO FOKUS & LAPANG (Tanpa kartu bertumpuk di dalam hero) */}
+      {/* SECTION 1: HERO FOKUS & LAPANG (Skala ringkas di mobile agar etalase segera terlihat) */}
       <section
         aria-labelledby="judul-hero"
-        className="rounded-3xl border-2 border-[#111827] bg-[#F0FDF4] p-5 shadow-[4px_4px_0px_#111827] sm:p-8 lg:p-10"
+        className="rounded-2xl border-2 border-[#111827] bg-[#F0FDF4] p-4 shadow-[3px_3px_0px_#111827] sm:rounded-3xl sm:p-8 sm:shadow-[4px_4px_0px_#111827] lg:p-10"
       >
         <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-7">
+          <div className="space-y-3 sm:space-y-4 md:col-span-7">
             <h1
               id="judul-hero"
-              className="text-[clamp(1.6rem,3.6vw,2.85rem)] font-extrabold leading-[1.15] tracking-tight text-[#111827]"
+              className="text-[clamp(1.35rem,5.4vw,2.85rem)] font-extrabold leading-[1.15] tracking-tight text-[#111827]"
             >
               {isEn ? "Unilak Campus Market," : "Pasar Kampus Unilak,"}{" "}
               <span className="text-[#15803D]">
                 {isEn ? "Save More & 0% Admin Fee" : "Hemat & 0% Biaya Admin"}
               </span>
             </h1>
-            <p className="max-w-xl text-sm font-medium leading-relaxed text-[#334155] sm:text-base">
+            <p className="max-w-xl text-[13px] font-medium leading-snug text-[#334155] sm:text-base sm:leading-relaxed">
               {isEn
                 ? "Buy and sell textbooks, dorm essentials, and student MSME products at Universitas Lancang Kuning. Meet directly at campus COD spots with zero platform fees."
                 : "Jual-beli buku kuliah, barang kos, dan produk UMKM mahasiswa Universitas Lancang Kuning. Ketemuan langsung di titik COD kampus tanpa biaya platform."}
             </p>
 
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-2.5 pt-0.5 sm:flex sm:flex-wrap sm:gap-3 sm:pt-1">
               <a
                 href="#katalog"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-6 py-2 text-sm font-bold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-3 py-2 text-center text-xs font-bold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px] sm:px-6 sm:text-sm"
               >
                 {isEn ? "Browse Catalog" : "Jelajahi Katalog"}
               </a>
               <Link
                 href="/jual"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] px-6 py-2 text-sm font-extrabold text-[#111827] shadow-[2px_2px_0px_#111827] hover:bg-[#FDE047] active:translate-x-[1px] active:translate-y-[1px]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] px-3 py-2 text-center text-xs font-extrabold text-[#111827] shadow-[2px_2px_0px_#111827] hover:bg-[#FDE047] active:translate-x-[1px] active:translate-y-[1px] sm:px-6 sm:text-sm"
               >
                 {isEn ? "+ Post Listing" : "+ Pasang Listing"}
               </Link>
             </div>
 
-            <p className="text-xs font-bold text-[#14532D]">
+            <p className="text-[11px] font-bold text-[#14532D] sm:text-xs">
               {isEn
                 ? "Verified Student ID Only • Unilak Campus COD • Zero Commission"
                 : "Khusus KTM Terverifikasi • COD Area Kampus Unilak • Tanpa Biaya Komisi"}
@@ -614,31 +614,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 2 (UI-03, FR-15): STRIP ETALASE UMKM GRATIS RINGKAS TANPA KOTAK LUAR BERAT */}
-      <section id="etalase-umkm" aria-labelledby="judul-etalase-umkm" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-md border border-[#111827] bg-[#FACC15] px-2.5 py-0.5 text-xs font-extrabold text-[#111827]">
-              {isEn ? "Free MSME Showcase" : "Etalase UMKM Gratis"}
-            </span>
-            <h2
-              id="judul-etalase-umkm"
-              className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
-            >
-              {isEn ? "Unilak Student Crafts & Snacks" : "Karya & Jajanan Mahasiswa Unilak"}
-            </h2>
-          </div>
+      {/* SECTION 2 (UI-03, FR-15): STRIP ETALASE UMKM GRATIS RINGKAS */}
+      <section id="etalase-umkm" aria-labelledby="judul-etalase-umkm" className="space-y-3 sm:space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2
+            id="judul-etalase-umkm"
+            className="text-lg font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+          >
+            {isEn ? "Student Crafts & UMKM" : "Karya & Jajanan UMKM"}
+          </h2>
 
           <button
             type="button"
             onClick={() => selectCategoryAndScroll("umkm")}
-            className="inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-bold text-[#15803D] hover:underline"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-2 text-xs font-bold text-[#15803D] hover:underline sm:text-sm"
           >
-            {isEn ? "See all MSMEs" : "Lihat semua UMKM"}
+            {isEn ? "See all" : "Lihat semua"}
           </button>
         </div>
 
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
+        <div className="category-scroll-strip -mx-3.5 flex snap-x gap-3 overflow-x-auto px-3.5 pb-1.5 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
           {isCatalogLoading
             ? Array.from({ length: 3 }).map((_, idx) => (
                 <div
@@ -707,9 +702,9 @@ export default function Home() {
         {/* Baris Pill Kategori Lengket Saat Scroll */}
         <div
           ref={stickyCatRef}
-          className="category-sticky-bar -mx-4 sm:-mx-6 lg:-mx-10"
+          className="category-sticky-bar -mx-3.5 sm:-mx-6 lg:-mx-10"
         >
-          <div className="category-sticky-inner px-4 py-2 sm:px-6 lg:px-10">
+          <div className="category-sticky-inner px-3.5 py-2 sm:px-6 lg:px-10">
             <div
               role="toolbar"
               aria-label={isEn ? "Catalog category filter" : "Filter kategori katalog"}

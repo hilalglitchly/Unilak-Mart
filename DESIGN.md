@@ -57,6 +57,6 @@ Bayangan offset datar (`shadow-[3px_3px_0px_#111827]` / `shadow-[4px_4px_0px_#11
 
 ## Layout & Mobile Reflow (R-03, R-05)
 
-- **Desktop/Tablet/Mobile:** Grid katalog berubah mulus `2 -> 3 -> 5` kolom; strip UMKM horizontal snap di mobile menjadi `2 -> 3` kolom di tablet/desktop.
-- **Mobile Bottom Nav:** 5 tujuan utama (`Beranda`, `Cari`, `Jual`, `Pesanan`, `Akun`) dengan ikon + label singkat terlihat (`10px`) dan tap target minimal `44px x 44px`.
-- **Footer:** Struktur asimetris 3 bagian sesuai konten nyata (Identitas & Alamat Kampus + Grup Tautan Kampus & Akun + Ringkasan Privasi UU PDP). Banner CTA bawah hanya ditampilkan pada halaman penjelajahan, bukan di halaman formulir `/jual`, `/masuk`, `/daftar`, atau `/admin`.
+- **Desktop/Tablet/Mobile:** Grid katalog berubah mulus `2 -> 3 -> 5` kolom; strip UMKM horizontal snap di mobile menjadi `2 -> 3` kolom di tablet/desktop. Hero mobile menggunakan skala rapat dan 2 CTA sejajar agar etalase segera terlihat di layar pertama HP.
+- **Mobile Header & Bottom Nav:** Header mobile fokus pada brand `unilakmart.id`, lonceng notifikasi, dan tombol `Menu` (toggle Bahasa & Tema berada rapi di dalam drawer `Menu` agar baris atas tidak sesak). Bottom nav menampilkan 5 tujuan utama (`Beranda`, `Cari`, `Jual`, `Pesanan`, `Masuk`/`Profil`) dengan ikon + label singkat terlihat (`10px`) dan tap target `>= 44px`.
+- **Footer Web vs Mobile PWA:** Footer asimetris 3 bagian (Identitas & Alamat Kampus + Grup Tautan Kampus & Akun + Ringkasan Privasi UU PDP) hanya tampil di layar desktop/tablet web (`md+` non-standalone). Di tampilan mobile dan mobile PWA (`< 768px` serta `display-mode: standalone` di bawah `1024px`), footer web dihapus sepenuhnya agar rasa aplikasi mobile bersih, dengan padding bawah aman (`safe-area-inset-bottom`) agar konten tidak tertutup bottom nav. Banner CTA footer disembunyikan di halaman formulir `/jual`, `/masuk`, `/daftar`, `/lupa-sandi`, atau `/admin`.

@@ -157,14 +157,14 @@ export function ListingDetailClient({ id }: { id: string }) {
         / <span>{isEn ? "Listing Detail" : "Detail Listing"}</span>
       </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-12">
         {/* Galeri Foto (Maks. 5 Slot dengan dimensi tetap 0 CLS) */}
         <section
           className="space-y-4 lg:col-span-6"
           aria-label={isEn ? "Listing photo gallery" : "Galeri foto listing"}
         >
           <div
-            className={`relative flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-[#111827] p-6 ${product.cardBg}`}
+            className={`relative flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-[#111827] p-4 sm:p-6 ${product.cardBg}`}
           >
             {(product.isUmkm || product.price === 0 || isSoldOut) && (
               <span
@@ -241,7 +241,7 @@ export function ListingDetailClient({ id }: { id: string }) {
           )}
 
           {/* Profil Publik Penjual + Ulasan */}
-          <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-5">
+          <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] text-sm font-extrabold text-[#111827]">
@@ -308,8 +308,8 @@ export function ListingDetailClient({ id }: { id: string }) {
         </section>
 
         {/* Info Listing & Form Pesan COD Langsung */}
-        <section className="space-y-5 lg:col-span-6">
-          <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-white p-6">
+        <section className="space-y-4 sm:space-y-5 lg:col-span-6">
+          <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
               <span className="rounded-md border border-[#111827]/40 bg-[#FEF9C3] px-2.5 py-1 text-[#111827]">
                 {getDisplayLabel(locale, product.condition, EN_CONDITION_LABELS)}

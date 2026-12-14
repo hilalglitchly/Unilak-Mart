@@ -148,7 +148,17 @@
   }
   @media (max-width: 767px) {
     html {
-      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+      scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (display-mode: standalone) {
+    body {
+      overscroll-behavior-y: none;
+    }
+  }
+  @media (display-mode: standalone) and (max-width: 1023px) {
+    .site-web-footer {
+      display: none !important;
     }
   }
   @media (min-width: 1024px) {
@@ -182,6 +192,8 @@
   input[type="checkbox"]:not(:disabled),
   input[type="radio"]:not(:disabled) {
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   button:disabled,
   [aria-disabled="true"],
