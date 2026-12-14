@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { resetPasswordAction } from "@/app/masuk/actions";
 import { AuthSplitShell } from "@/components/AuthSplitShell";
@@ -99,27 +100,31 @@ export default function LupaSandiPage() {
         {resetError && (
           <div
             role="alert"
-            className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+            className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
           >
-            {isEn ? "Notice:" : "Perhatian:"} {resetError}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{resetError}</span>
           </div>
         )}
 
         {resetSent && (
           <div
             role="status"
-            className="rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3.5 text-xs font-bold text-[#14532D]"
+            className="flex items-start gap-2 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3.5 py-2.5 text-xs font-semibold text-[#14532D]"
           >
-            {isEn
-              ? "If the NIM or email matches an active account, a password reset link has been sent to the registered email."
-              : "Jika NIM atau email cocok dengan akun aktif, tautan atur ulang kata sandi telah dikirim ke email terdaftar."}
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+            <span>
+              {isEn
+                ? "If the NIM or email matches an active account, a reset link has been sent to your inbox."
+                : "Jika NIM atau email cocok dengan akun aktif, tautan atur ulang sudah dikirim ke email Anda."}
+            </span>
           </div>
         )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111827] bg-[#15803D] px-5 py-2.5 text-sm font-extrabold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-5 py-2.5 text-sm font-extrabold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
         >
           {submitting
             ? isEn

@@ -1051,8 +1051,8 @@ export default function Home() {
             </h2>
             <p className="text-xs font-medium text-[#334155] sm:text-sm">
               {isEn
-                ? "Release 1 transactions use direct cash COD on campus with zero deductions."
-                : "Transaksi Rilis 1 memakai COD tunai langsung di area kampus tanpa potongan."}
+                ? "Direct cash COD transactions on campus with 0% admin fee."
+                : "Transaksi COD tunai langsung di area kampus tanpa potongan biaya."}
             </p>
           </div>
           <Link

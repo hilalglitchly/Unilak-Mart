@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { signUpStudentAction } from "@/app/masuk/actions";
@@ -143,7 +144,7 @@ export default function DaftarPage() {
               htmlFor="reg-nim"
               className="block text-xs font-extrabold text-[#111827]"
             >
-              {isEn ? "Student NIM (Unique)" : "NIM Mahasiswa (Unik)"}{" "}
+              {isEn ? "Student NIM" : "NIM Mahasiswa"}{" "}
               <span aria-hidden="true">*</span>
             </label>
             <input
@@ -175,7 +176,7 @@ export default function DaftarPage() {
               htmlFor="reg-name"
               className="block text-xs font-extrabold text-[#111827]"
             >
-              {isEn ? "Full Name (Per KTM)" : "Nama Lengkap Sesuai KTM"}{" "}
+              {isEn ? "Full Name" : "Nama Lengkap"}{" "}
               <span aria-hidden="true">*</span>
             </label>
             <input
@@ -320,13 +321,11 @@ export default function DaftarPage() {
             className="font-semibold"
           />
           <p id="hint-reg-pwd" className="mt-1 text-[11px] font-medium text-[#475569]">
-            {isEn
-              ? "Use 8 or more characters. Password manager paste is supported."
-              : "Gunakan 8 karakter atau lebih. Tempel sandi dari password manager didukung."}
+            {isEn ? "At least 8 characters." : "Minimal 8 karakter."}
           </p>
         </div>
 
-        <label className="flex min-h-11 items-start gap-3 rounded-2xl border-2 border-[#111827] bg-[#FEF9C3] p-3 text-xs font-semibold leading-snug text-[#111827]">
+        <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#111827]/40 bg-[#FEF9C3]/75 p-3 text-xs font-semibold leading-snug text-[#111827]">
           <input
             type="checkbox"
             checked={regConsent}
@@ -337,35 +336,31 @@ export default function DaftarPage() {
             className="mt-0.5 h-5 w-5 shrink-0 accent-[#15803D]"
           />
           <span>
-            {isEn ? (
-              <>
-                I agree to UU PDP privacy terms that my WhatsApp number is shared only
-                after a COD order is approved (<strong>Scheduled</strong>).
-              </>
-            ) : (
-              <>
-                Saya menyetujui ketentuan UU PDP bahwa nomor WhatsApp saya baru dibagikan
-                setelah pesanan COD disetujui (<strong>Dijadwalkan</strong>).
-              </>
-            )}
+            {isEn
+              ? "I agree my WhatsApp number is only shared after a COD order is approved."
+              : "Saya setuju nomor WhatsApp baru dibagikan setelah pesanan COD disetujui."}
           </span>
         </label>
 
         {regError && (
           <div
             role="alert"
-            className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+            className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
           >
-            {isEn ? "Notice:" : "Perhatian:"} {regError}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{regError}</span>
           </div>
         )}
 
         {regNotice && (
           <div
             role="status"
-            className="space-y-2 rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3.5 text-xs font-bold text-[#14532D]"
+            className="space-y-2.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] p-3.5 text-xs font-semibold text-[#14532D]"
           >
-            <p>{regNotice}</p>
+            <p className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+              <span>{regNotice}</span>
+            </p>
             <Link
               href="/profil"
               className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-4 py-1.5 text-xs font-bold text-white"
@@ -378,7 +373,7 @@ export default function DaftarPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111827] bg-[#15803D] px-5 py-2.5 text-sm font-extrabold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-5 py-2.5 text-sm font-extrabold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
         >
           {submitting
             ? isEn

@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -141,11 +142,14 @@ function MasukPageContent() {
         verifFailed ? (
           <div
             role="alert"
-            className="rounded-2xl border-2 border-[#111827] bg-[#FEF2F2] p-4 text-xs font-bold text-[#991B1B]"
+            className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
           >
-            {isEn
-              ? "Email verification or password recovery link is invalid or expired. Request a new link or try signing in again."
-              : "Tautan verifikasi email atau pemulihan kata sandi tidak valid atau sudah kedaluwarsa. Silakan kirim ulang atau coba masuk kembali."}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {isEn
+                ? "The verification or reset link is invalid or expired. Please request a new link."
+                : "Tautan verifikasi atau reset sandi tidak valid atau sudah kedaluwarsa. Silakan kirim ulang."}
+            </span>
           </div>
         ) : null
       }
@@ -231,18 +235,22 @@ function MasukPageContent() {
           <div
             id="login-error-msg"
             role="alert"
-            className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+            className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
           >
-            {isEn ? "Notice:" : "Perhatian:"} {loginError}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{loginError}</span>
           </div>
         )}
 
         {loginSuccess && (
           <div
             role="status"
-            className="space-y-2 rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3.5 text-xs font-bold text-[#14532D]"
+            className="space-y-2.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] p-3.5 text-xs font-semibold text-[#14532D]"
           >
-            <p>{loginSuccess}</p>
+            <p className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+              <span>{loginSuccess}</span>
+            </p>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/profil"
@@ -263,16 +271,17 @@ function MasukPageContent() {
         {resendNotice && (
           <div
             role="status"
-            className="rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3 text-xs font-bold text-[#14532D]"
+            className="flex items-start gap-2 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3.5 py-2.5 text-xs font-semibold text-[#14532D]"
           >
-            {resendNotice}
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+            <span>{resendNotice}</span>
           </div>
         )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111827] bg-[#15803D] px-5 py-2.5 text-sm font-extrabold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-5 py-2.5 text-sm font-extrabold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-60"
         >
           {submitting
             ? isEn

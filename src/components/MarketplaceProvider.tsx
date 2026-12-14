@@ -1584,7 +1584,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         if (uploadErr) {
           return {
             ok: false,
-            error: `Gagal mengunggah foto KTM ke bucket privat: ${uploadErr.message}`,
+            error: `Gagal mengunggah foto KTM: ${uploadErr.message}`,
           };
         }
         uploadedPath = filePath;
@@ -1642,7 +1642,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
 
     pushNotification(
       "Dokumen KTM Diterima",
-      "Foto KTM disimpan di bucket privat dan masuk antrean verifikasi administrator.",
+      "Foto KTM terkirim dan sedang menunggu verifikasi admin.",
       "/profil"
     );
     return { ok: true };
@@ -1716,7 +1716,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
               ...q,
               status: "Terverifikasi",
               photoDeletedNote:
-                "Foto KTM dihapus otomatis dari bucket privat.",
+                "Foto KTM telah dihapus otomatis.",
             }
           : q
       )
@@ -1731,7 +1731,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     }
     pushNotification(
       "Verifikasi KTM Disetujui",
-      "Akun kini berstatus Terverifikasi dan foto KTM telah dihapus otomatis dari bucket privat.",
+      "Akun kini berstatus Terverifikasi dan foto KTM telah dihapus otomatis.",
       "/profil"
     );
     return { ok: true };

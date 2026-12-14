@@ -90,7 +90,7 @@ export async function signInWithIdentifierAction(input: {
   } catch {
     return {
       ok: false,
-      error: "Layanan autentikasi Supabase sedang tidak dapat dihubungi.",
+      error: "Layanan masuk sedang tidak dapat dihubungi. Coba lagi sebentar.",
     };
   }
 }
@@ -204,7 +204,7 @@ export async function signUpStudentAction(input: {
         return {
           ok: false,
           error:
-            "Gagal mengirim email konfirmasi. Periksa pengaturan SMTP atau coba beberapa saat lagi.",
+            "Gagal mengirim email konfirmasi. Silakan coba beberapa saat lagi.",
         };
       }
       return { ok: false, error: error.message };
@@ -214,7 +214,7 @@ export async function signUpStudentAction(input: {
   } catch {
     return {
       ok: false,
-      error: "Gagal menghubungi server Supabase Auth saat mendaftar.",
+      error: "Gagal menghubungi server saat mendaftar. Coba lagi sebentar.",
     };
   }
 }

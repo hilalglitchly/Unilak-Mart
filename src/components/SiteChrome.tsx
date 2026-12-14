@@ -2,10 +2,17 @@
 
 import {
   ArrowUp,
+  Bookmark,
   Download,
+  Globe,
   LogOut,
   MapPin,
+  Menu,
+  Moon,
+  RotateCcw,
+  Shield,
   ShieldCheck,
+  Sun,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -617,19 +624,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     ? "Switch language to Bahasa Indonesia (currently EN)"
                     : "Ubah bahasa ke Bahasa Inggris (saat ini ID)"
                 }
-                className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-[#111827] bg-white px-2 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px] md:inline-flex lg:px-2.5"
+                data-tooltip={isEn ? "Switch to ID" : "Ubah ke EN"}
+                data-tip-pos="bottom"
+                className="icon-tip hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-[#111827] bg-white px-2.5 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px] md:inline-flex"
               >
-                <svg
-                  viewBox="0 0 20 20"
-                  className="hidden h-4 w-4 lg:inline-block"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
-                  <circle cx="10" cy="10" r="7.5" />
-                  <path d="M2.5 10h15M10 2.5c2 2.2 3 4.8 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.8-3-7.5s1-5.3 3-7.5Z" />
-                </svg>
+                <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{locale.toUpperCase()}</span>
               </button>
 
@@ -784,9 +783,22 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="menu-mobile"
-                className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-2.5 py-2 text-xs font-bold text-[#111827] hover:bg-[#F0FDF4] md:hidden"
+                aria-label={
+                  mobileMenuOpen
+                    ? isEn
+                      ? "Close menu"
+                      : "Tutup menu"
+                    : isEn
+                      ? "Open menu"
+                      : "Buka menu"
+                }
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4] active:scale-95 md:hidden"
               >
-                Menu
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
@@ -797,12 +809,12 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               aria-label={
                 isEn ? "Secondary mobile menu" : "Menu sekunder mobile"
               }
-              className="mt-2.5 flex flex-col gap-1.5 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-2.5 md:hidden"
+              className="mt-2.5 flex flex-col gap-2 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-3 md:hidden"
             >
               {/* Status Akun & Tombol Auth Mobile */}
               {isLoggedIn ? (
                 <div className="space-y-2 border-b border-[#111827]/20 pb-2.5">
-                  <div className="flex items-center justify-between gap-2 px-1">
+                  <div className="flex items-center justify-between gap-2 px-0.5">
                     <span className="truncate text-xs font-extrabold text-[#111827]">
                       {profile.name}
                     </span>
@@ -810,21 +822,32 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                       {profile.ktmStatus}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="flex items-center gap-2">
                     <Link
                       href="/profil"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#15803D] px-3 text-xs font-extrabold text-white"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#15803D] px-3 text-xs font-extrabold text-white hover:bg-[#166534]"
                     >
                       {isEn ? "KTM Profile" : "Profil KTM"}
                     </Link>
+                    {showAdminLink && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setMobileMenuOpen(false)}
+                        aria-label={isEn ? "Admin Panel" : "Panel Admin"}
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#FEF9C3] text-[#111827] hover:bg-[#FACC15]"
+                      >
+                        <Shield className="h-4.5 w-4.5" aria-hidden="true" />
+                      </Link>
+                    )}
                     <button
                       type="button"
                       disabled={signingOut}
                       onClick={() => void handleHeaderSignOut()}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-3 text-xs font-extrabold text-[#991B1B] hover:bg-[#FEF2F2] disabled:opacity-60"
+                      aria-label={isEn ? "Log out of your account" : "Keluar dari akun"}
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#991B1B] hover:bg-[#FEF2F2] disabled:opacity-60"
                     >
-                      {isEn ? "Log Out" : "Keluar"}
+                      <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -833,7 +856,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                   <Link
                     href="/masuk"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[#111827] bg-[#15803D] px-3 text-xs font-extrabold text-white hover:bg-[#166534]"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border-2 border-[#111827] bg-[#15803D] px-4 text-xs font-extrabold text-white hover:bg-[#166534]"
                   >
                     <svg
                       viewBox="0 0 20 20"
@@ -854,106 +877,114 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-1.5 border-b border-[#111827]/20 pb-2">
-                <button
-                  type="button"
-                  onClick={toggleLocale}
-                  aria-pressed={isEn}
-                  className="inline-flex min-h-11 items-center justify-between rounded-xl border border-[#111827]/35 bg-white px-3 text-xs font-extrabold text-[#111827]"
-                >
-                  <span>{isEn ? "Language" : "Bahasa"}</span>
-                  <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[11px] font-extrabold text-[#111827]">
-                    {isEn ? "EN" : "ID"}
-                  </span>
-                </button>
+              {/* Baris Ikon Utilitas Ringkas: Bahasa, Tema, Reset Otomatis */}
+              <div className="flex items-center justify-between gap-2 border-b border-[#111827]/20 pb-2.5">
+                <span className="text-xs font-bold text-[#475569]">
+                  {isEn ? "Display" : "Tampilan"}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={toggleLocale}
+                    aria-pressed={isEn}
+                    aria-label={
+                      isEn
+                        ? "Switch language to Bahasa Indonesia (currently EN)"
+                        : "Ubah bahasa ke Bahasa Inggris (saat ini ID)"
+                    }
+                    className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border-2 border-[#111827] bg-white px-2.5 text-xs font-extrabold text-[#111827] hover:bg-[#F0FDF4]"
+                  >
+                    <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{locale.toUpperCase()}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-pressed={isDark}
-                  className="inline-flex min-h-11 items-center justify-between rounded-xl border border-[#111827]/35 bg-white px-3 text-xs font-extrabold text-[#111827]"
-                >
-                  <span>{isEn ? "Theme" : "Tema"}</span>
-                  <span>
-                    {isDark
-                      ? isEn
-                        ? "Dark"
-                        : "Gelap"
-                      : isEn
-                        ? "Light"
-                        : "Terang"}
-                    {themePreference === "system"
-                      ? isEn
-                        ? " (Auto)"
-                        : " (Otomatis)"
-                      : ""}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-pressed={isDark}
+                    aria-label={
+                      isDark
+                        ? isEn
+                          ? "Switch to light mode"
+                          : "Ubah ke mode terang"
+                        : isEn
+                          ? "Switch to dark mode"
+                          : "Ubah ke mode gelap"
+                    }
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                  >
+                    {isDark ? (
+                      <Sun className="h-4.5 w-4.5" aria-hidden="true" />
+                    ) : (
+                      <Moon className="h-4.5 w-4.5" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {themePreference !== "system" && (
+                    <button
+                      type="button"
+                      onClick={resetThemeToSystem}
+                      aria-label={
+                        isEn
+                          ? "Follow device theme automatically"
+                          : "Ikuti tema perangkat otomatis"
+                      }
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#15803D] hover:bg-[#F0FDF4]"
+                    >
+                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {themePreference !== "system" && (
+              <div className="flex flex-col gap-1">
                 <button
                   type="button"
-                  onClick={resetThemeToSystem}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#111827]/30 bg-white px-3 text-xs font-bold text-[#15803D]"
+                  onClick={() => {
+                    setOnlySaved((prev) => !prev);
+                    setMobileMenuOpen(false);
+                    if (typeof window !== "undefined" && window.location.pathname !== "/") {
+                      router.push("/#katalog");
+                    } else {
+                      document
+                        .getElementById("katalog")
+                        ?.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                  aria-pressed={onlySaved}
+                  className="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 text-left text-sm font-semibold text-[#111827] hover:bg-white"
                 >
-                  {isEn
-                    ? "Follow Device Theme Automatically"
-                    : "Ikuti Tema Perangkat Otomatis"}
+                  <Bookmark className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span>
+                    {onlySaved
+                      ? isEn
+                        ? "Show all listings"
+                        : "Tampilkan semua listing"
+                      : isEn
+                        ? `Saved Listings (${savedIds.length})`
+                        : `Listing Disimpan (${savedIds.length})`}
+                  </span>
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setOnlySaved((prev) => !prev);
-                  setMobileMenuOpen(false);
-                  if (typeof window !== "undefined" && window.location.pathname !== "/") {
-                    router.push("/#katalog");
-                  } else {
-                    document
-                      .getElementById("katalog")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }
-                }}
-                aria-pressed={onlySaved}
-                className="inline-flex min-h-11 items-center rounded-lg px-3 text-left text-sm font-semibold text-[#111827] hover:bg-white"
-              >
-                {onlySaved
-                  ? isEn
-                    ? "Show all listings"
-                    : "Tampilkan semua listing"
-                  : isEn
-                    ? `Saved Listings (${savedIds.length})`
-                    : `Listing Disimpan (${savedIds.length})`}
-              </button>
-              <Link
-                href="/#titik-cod"
-                onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-[#111827] hover:bg-white"
-              >
-                {isEn ? "Campus COD Spots" : "Titik COD Kampus"}
-              </Link>
-              {!isStandalonePwa && (
-                <button
-                  id="btn-pasang-pwa"
-                  type="button"
-                  onClick={() => void handleInstallPwaClick()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#111827] bg-[#F0FDF4] px-3 text-left text-xs font-extrabold text-[#14532D] hover:bg-[#DCFCE7]"
-                >
-                  <Download className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
-                  <span>{isEn ? "Install App on Phone" : "Pasang Aplikasi di HP"}</span>
-                </button>
-              )}
-              {showAdminLink && (
                 <Link
-                  href="/admin"
+                  href="/#titik-cod"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-[#15803D] hover:bg-white"
+                  className="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 text-sm font-semibold text-[#111827] hover:bg-white"
                 >
-                  {isEn ? "Administrator Panel" : "Panel Administrator"}
+                  <MapPin className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span>{isEn ? "Campus COD Spots" : "Titik COD Kampus"}</span>
                 </Link>
-              )}
+                {!isStandalonePwa && (
+                  <button
+                    id="btn-pasang-pwa"
+                    type="button"
+                    onClick={() => void handleInstallPwaClick()}
+                    className="inline-flex min-h-11 items-center gap-2.5 rounded-xl border-2 border-[#111827] bg-[#F0FDF4] px-3 text-left text-xs font-extrabold text-[#14532D] hover:bg-[#DCFCE7]"
+                  >
+                    <Download className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "Install App on Phone" : "Pasang Aplikasi di HP"}</span>
+                  </button>
+                )}
+              </div>
             </nav>
           )}
         </div>
@@ -1105,8 +1136,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#111827]/15 pt-4 text-xs font-semibold text-[#475569]">
             <p>
               {isEn
-                ? "© 2026 UnilakMart Release 1 • Universitas Lancang Kuning Pekanbaru."
-                : "© 2026 UnilakMart Rilis 1 • Universitas Lancang Kuning Pekanbaru."}
+                ? "© 2026 UnilakMart • Universitas Lancang Kuning Pekanbaru."
+                : "© 2026 UnilakMart • Universitas Lancang Kuning Pekanbaru."}
             </p>
             <div className="flex items-center gap-3">
               {showAdminLink && (

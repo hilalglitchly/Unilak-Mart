@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Flag, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ModalDialog, WhatsAppIcon } from "@/components/CartoonVisuals";
@@ -291,18 +291,20 @@ export default function PesananPage() {
       {actionError && (
         <div
           role="alert"
-          className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3.5 text-xs font-bold text-[#991B1B]"
+          className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
         >
-          {isEn ? "Notice:" : "Perhatian:"} {actionError}
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{actionError}</span>
         </div>
       )}
 
       {actionNotice && (
         <div
           role="status"
-          className="rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3.5 text-xs font-bold text-[#14532D]"
+          className="flex items-start gap-2 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3.5 py-2.5 text-xs font-semibold text-[#14532D]"
         >
-          {actionNotice}
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+          <span>{actionNotice}</span>
         </div>
       )}
 

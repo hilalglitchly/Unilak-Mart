@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -83,27 +84,30 @@ export default function AdminPage() {
       id="konten-utama"
       className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-8"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#111827] sm:text-3xl">
-            {isEn ? "UnilakMart Administrator Panel" : "Panel Administrator UnilakMart"}
+          <h1 className="text-xl font-extrabold text-[#111827] sm:text-3xl">
+            {isEn ? "Admin Moderation Panel" : "Panel Moderasi Admin"}
           </h1>
-          <p className="mt-1 text-sm font-medium text-[#475569]">
+          <p className="mt-1 text-xs font-medium text-[#475569] sm:text-sm">
             {authUserId
               ? isEn
-                ? "Direct moderation connected to Supabase PostgreSQL database & private KTM bucket."
-                : "Moderasi langsung ke database PostgreSQL Supabase & bucket privat KTM."
+                ? "Manage KTM verification, listing reports, student accounts, and campus COD spots."
+                : "Kelola verifikasi KTM, laporan listing, pengguna, dan titik COD kampus."
               : isEn
-                ? "Guest preview mode. Sign in with an Administrator account to process live KTM requests."
-                : "Mode pratinjau tamu. Masuk sebagai akun Administrator untuk memproses antrean KTM riil."}
+                ? "Sign in with an Administrator account to process live KTM requests."
+                : "Masuk sebagai akun Administrator untuk memproses antrean verifikasi KTM."}
           </p>
         </div>
 
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827] hover:bg-[#F8FAFC]"
+          aria-label={isEn ? "Back to Home" : "Kembali ke Beranda"}
+          data-tooltip={isEn ? "Back to Home" : "Kembali ke Beranda"}
+          data-tip-align="end"
+          className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F8FAFC]"
         >
-          {isEn ? "Back to Home" : "Kembali ke Beranda"}
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
       </div>
 
@@ -402,8 +406,8 @@ export default function AdminPage() {
                                   }
                                   setAdminNotice(
                                     isEn
-                                      ? `KTM ${item.nim} approved and photo automatically removed from the private bucket.`
-                                      : `KTM ${item.nim} disetujui dan foto otomatis dihapus dari bucket privat.`
+                                      ? `KTM ${item.nim} approved and the photo has been deleted automatically.`
+                                      : `KTM ${item.nim} disetujui dan foto KTM otomatis dihapus.`
                                   );
                                 }}
                                 className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-4 py-1.5 text-xs font-bold text-white"
@@ -660,7 +664,7 @@ export default function AdminPage() {
                       className="space-y-2 rounded-xl border border-[#111827]/25 bg-white p-3.5 text-xs"
                     >
                       <p className="font-extrabold text-[#111827]">
-                        {isEn ? "+ Add New COD Spot (FR-19)" : "+ Tambah Spot COD Baru (FR-19)"}
+                        {isEn ? "+ Add New COD Spot" : "+ Tambah Spot COD Baru"}
                       </p>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         <input
@@ -700,7 +704,7 @@ export default function AdminPage() {
 
                     <div className="space-y-2 pt-2">
                       <p className="text-xs font-extrabold text-[#111827]">
-                        {isEn ? "Catalog Category Status (FR-48)" : "Status Kategori Katalog (FR-48)"}
+                        {isEn ? "Catalog Category Status" : "Status Kategori Katalog"}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {categoryRefs.map((cat) => (
@@ -750,8 +754,8 @@ export default function AdminPage() {
                     className="text-lg font-extrabold text-[#111827]"
                   >
                     {isEn
-                      ? "Manage Users, UMKM Sellers & Suspensions (FR-47, FR-48)"
-                      : "Kelola Pengguna, Penjual UMKM, & Penangguhan (FR-47, FR-48)"}
+                      ? "Manage Users, UMKM Sellers & Suspensions"
+                      : "Kelola Pengguna, Penjual UMKM & Penangguhan"}
                   </h2>
                   <p className="text-xs font-medium text-[#475569]">
                     {isEn

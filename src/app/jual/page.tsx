@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -180,44 +181,46 @@ export default function JualPage() {
   return (
     <main
       id="konten-utama"
-      className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-8"
+      className="mx-auto max-w-3xl space-y-5 px-3.5 py-4 sm:space-y-6 sm:px-6 sm:py-6 lg:px-10 lg:py-8"
     >
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-extrabold text-[#111827] sm:text-3xl">
+      <div className="space-y-1">
+        <h1 className="text-xl font-extrabold text-[#111827] sm:text-3xl">
           {isEn ? "Post an Item or UMKM Listing" : "Pasang Listing Barang atau UMKM"}
         </h1>
-        <p className="text-sm font-medium text-[#475569]">
+        <p className="text-xs font-medium text-[#475569] sm:text-sm">
           {isEn
-            ? "Photos are compressed automatically in your browser. Please avoid prohibited items (cigarettes/vapes, alcohol, or paid assignment writing)."
-            : "Foto otomatis dikompres di browser. Pastikan tidak menjual rokok/vape, miras, atau jasa joki tugas kuliah."}
+            ? "Upload up to 5 photos (auto-compressed). Prohibited goods and paid assignment services are not allowed."
+            : "Unggah hingga 5 foto (otomatis dikompres). Barang terlarang dan joki tugas tidak diizinkan."}
         </p>
       </div>
 
       {profile.ktmStatus !== "Terverifikasi" && (
         <div
           role="alert"
-          className="rounded-2xl border-2 border-[#111827] bg-[#FEF2F2] p-4 text-xs font-bold text-[#991B1B]"
+          className="flex items-start gap-2.5 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-3 text-xs font-semibold text-[#991B1B]"
         >
-          {isEn ? (
-            <>
-              Your account status is{" "}
-              <strong>{getDisplayLabel(locale, profile.ktmStatus, EN_KTM_STATUS_LABELS)}</strong>.
-              Complete KTM verification on your{" "}
-              <Link href="/profil" className="underline">
-                Profile page
-              </Link>{" "}
-              before publishing a listing.
-            </>
-          ) : (
-            <>
-              Akun saat ini berstatus <strong>{profile.ktmStatus}</strong>. Selesaikan
-              verifikasi KTM di{" "}
-              <Link href="/profil" className="underline">
-                halaman Profil
-              </Link>{" "}
-              sebelum menayangkan listing.
-            </>
-          )}
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {isEn ? (
+              <>
+                KTM status:{" "}
+                <strong>{getDisplayLabel(locale, profile.ktmStatus, EN_KTM_STATUS_LABELS)}</strong>.
+                Verify your KTM on{" "}
+                <Link href="/profil" className="font-extrabold underline">
+                  Profile
+                </Link>{" "}
+                before publishing.
+              </>
+            ) : (
+              <>
+                Status KTM: <strong>{profile.ktmStatus}</strong>. Verifikasi KTM di{" "}
+                <Link href="/profil" className="font-extrabold underline">
+                  halaman Profil
+                </Link>{" "}
+                sebelum menayangkan barang.
+              </>
+            )}
+          </span>
         </div>
       )}
 
@@ -265,7 +268,7 @@ export default function JualPage() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border-2 border-[#111827] bg-white p-5 sm:p-7"
+          className="space-y-4 rounded-2xl border-2 border-[#111827] bg-white p-4 sm:space-y-5 sm:p-7"
           noValidate
         >
           {/* Upload Maks 5 Foto + Kompresi Browser */}
@@ -486,8 +489,8 @@ export default function JualPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border-2 border-[#111827] bg-[#FEF9C3] p-3.5">
-            <label className="flex min-h-11 items-start gap-2.5 text-xs font-bold text-[#111827]">
+          <div className="rounded-xl border border-[#111827]/40 bg-[#FEF9C3]/75 p-3">
+            <label className="flex min-h-11 items-start gap-2.5 text-xs font-semibold text-[#111827]">
               <input
                 type="checkbox"
                 checked={isUmkm}
@@ -495,17 +498,9 @@ export default function JualPage() {
                 className="mt-0.5 h-5 w-5 shrink-0 accent-[#15803D]"
               />
               <span>
-                {isEn ? (
-                  <>
-                    Show in the top <strong>Free MSME Showcase</strong> strip on home
-                    (for student UMKM goods, snacks, or services)
-                  </>
-                ) : (
-                  <>
-                    Tampilkan di <strong>Etalase UMKM Gratis</strong> bagian atas beranda
-                    (khusus produk, jajanan, atau jasa UMKM mahasiswa)
-                  </>
-                )}
+                {isEn
+                  ? "Feature in the Student UMKM strip on the home page."
+                  : "Tampilkan di Etalase UMKM bagian atas beranda."}
               </span>
             </label>
           </div>
@@ -563,31 +558,32 @@ export default function JualPage() {
           {formError && (
             <div
               role="alert"
-              className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+              className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
             >
-              {isEn ? "Notice:" : "Perhatian:"} {formError}
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{formError}</span>
             </div>
           )}
 
-          <div className="flex flex-wrap justify-end gap-3 pt-1">
+          <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end sm:gap-3">
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-5 py-2 text-xs font-bold text-[#111827]"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-5 py-2 text-xs font-bold text-[#111827] hover:bg-[#F8FAFC]"
             >
               {isEn ? "Cancel" : "Batal"}
             </Link>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-6 py-2.5 text-sm font-bold text-white shadow-[3px_3px_0px_#111827] hover:bg-[#166534] disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-6 py-2.5 text-sm font-bold text-white shadow-[2px_2px_0px_#111827] hover:bg-[#166534] disabled:opacity-60"
             >
               {submitting
                 ? isEn
-                  ? "Uploading & Publishing..."
-                  : "Mengunggah & Menerbitkan..."
+                  ? "Publishing..."
+                  : "Menerbitkan..."
                 : isEn
-                  ? "Publish Listing Now"
-                  : "Terbitkan Listing Sekarang"}
+                  ? "Publish Listing"
+                  : "Terbitkan Listing"}
             </button>
           </div>
         </form>

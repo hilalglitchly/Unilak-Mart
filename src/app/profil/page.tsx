@@ -1,6 +1,17 @@
 "use client";
 
-import { BookmarkX, Eye, EyeOff, Pencil, Trash2, X } from "lucide-react";
+import {
+  AlertCircle,
+  BookmarkX,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  LogOut,
+  Pencil,
+  Shield,
+  Trash2,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -127,8 +138,8 @@ function PasswordChangeCard({
           setConfirmPassword("");
           setPwdNotice(
             isEn
-              ? "Account password updated in Supabase Auth."
-              : "Kata sandi akun berhasil diperbarui di Supabase Auth."
+              ? "Password updated successfully."
+              : "Kata sandi berhasil diperbarui."
           );
           return;
         }
@@ -139,8 +150,8 @@ function PasswordChangeCard({
       setConfirmPassword("");
       setPwdNotice(
         isEn
-          ? "Guest preview mode: password update validated locally. Sign in via /masuk to save to Supabase Auth."
-          : "Mode pratinjau tamu: pembaruan kata sandi tervalidasi lokal. Masuk via /masuk untuk menyimpan ke Supabase Auth."
+          ? "Sign in first to save your new password."
+          : "Masuk ke akun terlebih dahulu untuk menyimpan kata sandi baru."
       );
     } finally {
       setSaving(false);
@@ -151,16 +162,16 @@ function PasswordChangeCard({
     <section
       id="ubah-sandi"
       aria-labelledby="judul-ubah-sandi"
-      className="space-y-4 rounded-2xl border-2 border-[#111827] bg-white p-5 sm:p-6"
+      className="space-y-4 rounded-2xl border-2 border-[#111827] bg-white p-4 sm:p-6"
     >
       <div>
         <h2 id="judul-ubah-sandi" className="text-lg font-extrabold text-[#111827]">
-          {isEn ? "Account Security & Change Password" : "Keamanan Akun & Ubah Kata Sandi"}
+          {isEn ? "Change Password" : "Ubah Kata Sandi"}
         </h2>
         <p className="text-xs font-medium text-[#475569]">
           {isEn
-            ? "Update your account password periodically or after opening a Password Reset email link."
-            : "Perbarui kata sandi akun Anda secara berkala atau setelah membuka tautan Lupa Sandi dari email."}
+            ? "Update your password anytime to keep your account safe."
+            : "Perbarui kata sandi kapan saja untuk menjaga keamanan akun."}
         </p>
       </div>
 
@@ -222,7 +233,7 @@ function PasswordChangeCard({
           <button
             type="submit"
             disabled={saving}
-            className="min-h-11 rounded-full border-2 border-[#111827] bg-[#15803D] px-5 text-xs font-bold text-white hover:bg-[#166534] disabled:opacity-60"
+            className="min-h-11 w-full rounded-full border-2 border-[#111827] bg-[#15803D] px-5 text-xs font-bold text-white hover:bg-[#166534] disabled:opacity-60 sm:w-auto"
           >
             {saving
               ? isEn
@@ -237,17 +248,19 @@ function PasswordChangeCard({
         {pwdError && (
           <div
             role="alert"
-            className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+            className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
           >
-            {isEn ? "Notice:" : "Perhatian:"} {pwdError}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{pwdError}</span>
           </div>
         )}
         {pwdNotice && (
           <div
             role="status"
-            className="rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3 text-xs font-bold text-[#14532D]"
+            className="flex items-start gap-2 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3.5 py-2.5 text-xs font-semibold text-[#14532D]"
           >
-            {pwdNotice}
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+            <span>{pwdNotice}</span>
           </div>
         )}
       </form>
@@ -317,16 +330,16 @@ function ProfilIdentityForm({
     if (authUserId && !photoFile && !profile.ktmPhotoName) {
       setFormError(
         isEn
-          ? "Choose a Student ID (KTM) photo file first to upload to the private bucket."
-          : "Pilih file foto KTM Unilak terlebih dahulu untuk diunggah ke bucket privat."
+          ? "Choose a photo of your Unilak Student ID (KTM) first."
+          : "Pilih foto KTM Unilak terlebih dahulu."
       );
       return;
     }
     if (!pdpConsent) {
       setFormError(
         isEn
-          ? "UU PDP consent is required: your WhatsApp number is shared only when an order reaches Scheduled status."
-          : "Persetujuan UU PDP wajib dicentang: nomor WhatsApp dibagikan hanya saat status pesanan Dijadwalkan."
+          ? "Please check the WhatsApp privacy agreement first."
+          : "Centang persetujuan privasi WhatsApp terlebih dahulu."
       );
       return;
     }
@@ -353,13 +366,9 @@ function ProfilIdentityForm({
       }
       setFormError("");
       setSaveMessage(
-        authUserId
-          ? isEn
-            ? "KTM photo uploaded to the private bucket and verification request saved to Supabase."
-            : "Foto KTM berhasil diunggah ke bucket privat dan pengajuan verifikasi tersimpan di Supabase."
-          : isEn
-            ? "KTM verification request sent to the UnilakMart Administrator verification queue."
-            : "Pengajuan verifikasi KTM dikirim ke antrean verifikasi Administrator UnilakMart."
+        isEn
+          ? "KTM photo sent and waiting for admin verification."
+          : "Foto KTM terkirim dan sedang menunggu verifikasi admin."
       );
     } finally {
       setSubmitting(false);
@@ -385,33 +394,27 @@ function ProfilIdentityForm({
       return;
     }
     setSaveMessage(
-      authUserId
-        ? isEn
-          ? "Display profile data saved to Supabase database."
-          : "Data profil tampilan tersimpan ke database Supabase."
-        : isEn
-          ? "Display profile data updated."
-          : "Data profil tampilan diperbarui."
+      isEn ? "Profile changes saved." : "Perubahan profil berhasil disimpan."
     );
   };
 
   return (
     <form
       onSubmit={handleSubmitKtm}
-      className="space-y-4 rounded-2xl border-2 border-[#111827] bg-white p-5 sm:p-6"
+      className="space-y-4 rounded-2xl border-2 border-[#111827] bg-white p-4 sm:p-6"
       noValidate
     >
       <h2 className="text-lg font-extrabold text-[#111827]">
-        {isEn ? "Identity Data & Upload KTM Photo" : "Data Identitas & Unggah Foto KTM"}
+        {isEn ? "Student Identity & KTM Photo" : "Identitas Mahasiswa & Foto KTM"}
       </h2>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
         <div>
           <label
             htmlFor="profil-nama"
             className="block text-xs font-extrabold text-[#111827]"
           >
-            {isEn ? "Display Name (Per Student ID)" : "Nama Tampilan (Sesuai KTM)"}
+            {isEn ? "Full Name" : "Nama Lengkap"}
           </label>
           <input
             id="profil-nama"
@@ -427,9 +430,7 @@ function ProfilIdentityForm({
             htmlFor="profil-nim"
             className="block text-xs font-extrabold text-[#111827]"
           >
-            {isEn
-              ? "Active Unilak Student NIM (One NIM, One Account)"
-              : "NIM Mahasiswa Aktif Unilak (Satu NIM, Satu Akun)"}
+            {isEn ? "Student NIM" : "NIM Mahasiswa"}
           </label>
           <input
             id="profil-nim"
@@ -536,9 +537,7 @@ function ProfilIdentityForm({
           htmlFor="foto-ktm"
           className="block text-xs font-extrabold text-[#111827]"
         >
-          {isEn
-            ? "Upload Unilak Student ID (KTM) Photo (Private Bucket)"
-            : "Unggah Foto KTM Unilak (Bucket Privat)"}
+          {isEn ? "Unilak Student ID (KTM) Photo" : "Foto KTM Unilak"}
         </label>
         <input
           id="foto-ktm"
@@ -554,12 +553,12 @@ function ProfilIdentityForm({
         />
         {photoName && (
           <p className="mt-1 text-xs font-bold text-[#15803D]">
-            {isEn ? "Ready to upload:" : "Berkas siap diunggah:"} {photoName}
+            {isEn ? "Selected file:" : "File terpilih:"} {photoName}
           </p>
         )}
       </div>
 
-      <label className="flex min-h-11 items-start gap-3 rounded-2xl border-2 border-[#111827] bg-[#FEF9C3] p-3.5 text-xs font-semibold leading-snug text-[#111827]">
+      <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#111827]/40 bg-[#FEF9C3]/75 p-3 text-xs font-semibold leading-snug text-[#111827]">
         <input
           type="checkbox"
           checked={pdpConsent}
@@ -570,62 +569,57 @@ function ProfilIdentityForm({
           className="mt-0.5 h-5 w-5 shrink-0 accent-[#15803D]"
         />
         <span>
-          {isEn ? (
-            <>
-              I agree to UU No. 27/2022 (UU PDP) terms that my WhatsApp number is shared
-              with the counterparty only once the order reaches{" "}
-              <strong>Scheduled</strong> status.
-            </>
-          ) : (
-            <>
-              Saya menyetujui ketentuan UU No. 27 Tahun 2022 (UU PDP) bahwa nomor WhatsApp
-              saya baru dibagikan kepada lawan transaksi setelah status pesanan{" "}
-              <strong>Dijadwalkan</strong>.
-            </>
-          )}
+          {isEn
+            ? "I agree my WhatsApp number is only shared after a COD order is approved."
+            : "Saya setuju nomor WhatsApp baru dibagikan setelah pesanan COD disetujui."}
         </span>
       </label>
 
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+          className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
         >
-          {isEn ? "Notice:" : "Perhatian:"} {formError}
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{formError}</span>
         </div>
       )}
 
       {saveMessage && (
         <div
           role="status"
-          className="rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3 text-xs font-bold text-[#14532D]"
+          className="flex items-start gap-2 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3.5 py-2.5 text-xs font-semibold text-[#14532D]"
         >
-          {saveMessage}
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+          <span>{saveMessage}</span>
         </div>
       )}
 
-      <div className="flex flex-wrap justify-between gap-3 border-t border-[#111827]/15 pt-4">
+      <div className="flex flex-col-reverse gap-2.5 border-t border-[#111827]/15 pt-4 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={onOpenDelete}
-          className="inline-flex min-h-11 items-center rounded-xl border border-[#991B1B]/60 bg-white px-4 py-2 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2]"
+          aria-label={isEn ? "Delete account" : "Hapus akun"}
+          data-tooltip={isEn ? "Delete Account" : "Hapus Akun"}
+          data-tip-align="start"
+          className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#991B1B]/70 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
         >
-          {isEn ? "Delete Account (Self-Service)" : "Hapus Akun Mandiri"}
+          <Trash2 className="h-4.5 w-4.5" aria-hidden="true" />
         </button>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <button
             type="button"
             disabled={submitting}
             onClick={() => void handleSaveProfileOnly()}
-            className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827]"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827] hover:bg-[#F8FAFC]"
           >
-            {isEn ? "Save Profile Changes" : "Simpan Perubahan Profil"}
+            {isEn ? "Save Profile" : "Simpan Profil"}
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-5 py-2 text-xs font-bold text-white hover:bg-[#166534] disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-5 py-2 text-xs font-bold text-white hover:bg-[#166534] disabled:opacity-60"
           >
             {submitting
               ? isEn
@@ -923,49 +917,55 @@ export default function ProfilPage() {
   return (
     <main
       id="konten-utama"
-      className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-8"
+      className="mx-auto max-w-4xl space-y-5 px-3.5 py-4 sm:space-y-6 sm:px-6 sm:py-6 lg:px-10 lg:py-8"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#111827] sm:text-3xl">
+          <h1 className="text-xl font-extrabold text-[#111827] sm:text-3xl">
             {isEn
-              ? "Student Profile & KTM Verification"
-              : "Profil Mahasiswa & Verifikasi KTM"}
+              ? "Student Profile & KTM"
+              : "Profil Mahasiswa & KTM"}
           </h1>
-          <p className="mt-1 text-sm font-medium text-[#475569]">
+          <p className="mt-1 text-xs font-medium text-[#475569] sm:text-sm">
             {authUserId
               ? isEn
-                ? "Connected to Supabase Auth. Verified accounts can sell, place COD orders, and leave reviews."
-                : "Akun terhubung ke sesi Supabase Auth. Akun Terverifikasi dapat menjual, memesan, dan memberi ulasan."
+                ? "Verify your KTM to sell items, schedule campus COD, and write reviews."
+                : "Lengkapi verifikasi KTM untuk menjual barang, memesan COD, dan memberi ulasan."
               : isEn
-                ? "Guest preview mode. Sign in via /masuk to save changes to your Supabase account."
-                : "Mode pratinjau tamu. Masuk lewat /masuk untuk menyimpan perubahan ke akun Supabase Anda."}
+                ? "Sign in to save your profile and verify your KTM."
+                : "Masuk ke akun untuk menyimpan profil dan memverifikasi KTM Anda."}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
+          {Boolean(authUserId) && profile.systemRole === "admin" && (
+            <Link
+              href="/admin"
+              aria-label={isEn ? "Admin Panel" : "Panel Admin"}
+              data-tooltip={isEn ? "Admin Panel" : "Panel Admin"}
+              data-tip-align="end"
+              className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#FEF9C3] text-[#111827] hover:bg-[#FACC15]"
+            >
+              <Shield className="h-4.5 w-4.5" aria-hidden="true" />
+            </Link>
+          )}
           {authUserId ? (
             <button
               type="button"
               onClick={() => void signOutAccount()}
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827] hover:bg-[#FEF2F2]"
+              aria-label={isEn ? "Sign out" : "Keluar akun"}
+              data-tooltip={isEn ? "Sign Out" : "Keluar"}
+              data-tip-align="end"
+              className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
             >
-              {isEn ? "Sign Out" : "Keluar Akun"}
+              <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
             </button>
           ) : (
             <Link
               href="/masuk"
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827] hover:bg-[#F0FDF4]"
+              className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-4 text-xs font-bold text-white hover:bg-[#166534]"
             >
-              {isEn ? "Sign In / Switch Account" : "Masuk / Ganti Akun"}
-            </Link>
-          )}
-          {Boolean(authUserId) && profile.systemRole === "admin" && (
-            <Link
-              href="/admin"
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#111827] hover:bg-[#FEF9C3]"
-            >
-              {isEn ? "Admin Panel" : "Panel Admin"}
+              {isEn ? "Sign In" : "Masuk"}
             </Link>
           )}
         </div>
@@ -1019,8 +1019,8 @@ export default function ProfilPage() {
 
         <p className="text-xs font-medium text-[#475569]">
           {isEn
-            ? "KTM photos are stored in a private bucket and automatically deleted once verified."
-            : "Foto KTM disimpan di bucket privat dan langsung dihapus otomatis setelah verifikasi disetujui."}
+            ? "Your KTM photo is kept private and automatically deleted once approved."
+            : "Foto KTM dijaga privat dan otomatis dihapus setelah verifikasi disetujui."}
         </p>
       </section>
 
@@ -1078,18 +1078,20 @@ export default function ProfilPage() {
         {listingError && (
           <div
             role="alert"
-            className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+            className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
           >
-            {isEn ? "Notice:" : "Perhatian:"} {listingError}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{listingError}</span>
           </div>
         )}
 
         {listingMessage && (
           <div
             role="status"
-            className="rounded-xl border-2 border-[#111827] bg-[#DCFCE7] p-3 text-xs font-bold text-[#14532D]"
+            className="flex items-start gap-2 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3.5 py-2.5 text-xs font-semibold text-[#14532D]"
           >
-            {listingMessage}
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+            <span>{listingMessage}</span>
           </div>
         )}
 
@@ -1838,15 +1840,16 @@ export default function ProfilPage() {
             <>
               <p className="text-xs font-medium leading-relaxed text-[#334155]">
                 {isEn
-                  ? "Per UU PDP rules, you can delete your account and anonymize PII only when no active COD orders are in progress."
-                  : "Sesuai ketentuan UU PDP, Anda dapat menghapus akun dan menganonimkan PII hanya bila tidak ada pesanan aktif yang sedang berlangsung."}
+                  ? "Your account can only be deleted when there are no active COD orders in progress."
+                  : "Akun hanya dapat dihapus jika tidak ada pesanan COD yang masih berlangsung."}
               </p>
               {deleteError && (
                 <div
                   role="alert"
-                  className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+                  className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
                 >
-                  {deleteError}
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{deleteError}</span>
                 </div>
               )}
               <div className="flex justify-end gap-2">

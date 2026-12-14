@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut, Shield } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
@@ -253,53 +254,58 @@ export function AuthSplitShell({
   return (
     <main
       id="konten-utama"
-      className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 lg:px-10 lg:py-10"
+      className="mx-auto max-w-5xl space-y-4 px-3.5 py-4 sm:space-y-5 sm:px-6 sm:py-6 lg:px-10 lg:py-10"
     >
       {topBanner}
 
       {authUserId && (
         <section
-          aria-label={isEn ? "Active session status" : "Status sesi aktif"}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#111827] bg-[#F0FDF4] p-4"
+          aria-label={isEn ? "Active account status" : "Status akun aktif"}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#111827] bg-[#F0FDF4] p-3.5 sm:p-4"
         >
           <div className="min-w-0">
             <p className="text-xs font-extrabold text-[#14532D]">
-              {isEn ? "Active Supabase Session:" : "Sesi Supabase Aktif:"} {profile.name}
+              {isEn ? "Signed in as" : "Masuk sebagai"} {profile.name}
             </p>
             <p className="truncate text-xs font-semibold text-[#334155]">
-              {profile.email} • {isEn ? "KTM Status:" : "Status KTM:"}{" "}
+              {profile.email} • {isEn ? "KTM:" : "KTM:"}{" "}
               {getDisplayLabel(locale, profile.ktmStatus, EN_KTM_STATUS_LABELS)}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex items-center gap-2">
             <Link
               href="/profil"
-              className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-4 text-xs font-bold text-white"
+              className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-4 text-xs font-bold text-white hover:bg-[#166534]"
             >
-              {isEn ? "Profile & KTM" : "Ke Profil & KTM"}
+              {isEn ? "Profile & KTM" : "Profil & KTM"}
             </Link>
             {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-[#FACC15] px-4 text-xs font-extrabold text-[#111827]"
+                aria-label={isEn ? "Admin Panel" : "Panel Admin"}
+                data-tooltip={isEn ? "Admin Panel" : "Panel Admin"}
+                className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#FACC15] text-[#111827] hover:bg-[#FDE047]"
               >
-                {isEn ? "Admin Panel" : "Panel Admin"}
+                <Shield className="h-4.5 w-4.5" aria-hidden="true" />
               </Link>
             )}
             <button
               type="button"
               onClick={() => void signOutAccount()}
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-4 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2]"
+              aria-label={isEn ? "Sign out" : "Keluar akun"}
+              data-tooltip={isEn ? "Sign Out" : "Keluar"}
+              data-tip-align="end"
+              className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
             >
-              {isEn ? "Log Out" : "Keluar Akun"}
+              <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
             </button>
           </div>
         </section>
       )}
 
-      <section className="grid grid-cols-1 overflow-hidden rounded-3xl border-2 border-[#111827] bg-white shadow-[4px_4px_0px_#111827] md:grid-cols-12">
+      <section className="grid grid-cols-1 overflow-hidden rounded-2xl border-2 border-[#111827] bg-white shadow-[3px_3px_0px_#111827] sm:rounded-3xl sm:shadow-[4px_4px_0px_#111827] md:grid-cols-12">
         {/* Panel Kiri: Ilustrasi & Identitas UnilakMart */}
-        <div className="flex flex-col justify-between gap-5 border-b-2 border-[#111827] bg-[#F0FDF4] p-6 md:col-span-5 md:border-r-2 md:border-b-0 md:p-8">
+        <div className="flex flex-col justify-between gap-4 border-b-2 border-[#111827] bg-[#F0FDF4] p-4 sm:gap-5 sm:p-6 md:col-span-5 md:border-r-2 md:border-b-0 md:p-8">
           <div className="space-y-2.5">
             <div className="inline-flex items-center gap-2">
               <UnilakMartLogo className="h-8 w-8 shrink-0" />
@@ -341,9 +347,9 @@ export function AuthSplitShell({
         </div>
 
         {/* Panel Kanan: Formulir Terfokus */}
-        <div className="flex flex-col justify-center p-6 sm:p-8 md:col-span-7 lg:p-10">
-          <div className="mb-6 space-y-1.5">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+        <div className="flex flex-col justify-center p-4 sm:p-8 md:col-span-7 lg:p-10">
+          <div className="mb-5 space-y-1 sm:mb-6 sm:space-y-1.5">
+            <h1 className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
               {title}
             </h1>
             <p className="text-xs font-medium leading-relaxed text-[#475569] sm:text-sm">
