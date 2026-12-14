@@ -2,8 +2,6 @@
 
 import {
   ArrowUp,
-  BadgeCheck,
-  ChevronRight,
   LogOut,
   MapPin,
   ShieldCheck,
@@ -74,6 +72,54 @@ function DesktopNavLinks({
   );
 }
 
+function FooterCtaBanner({ locale }: { locale: "id" | "en" }) {
+  const pathname = usePathname();
+  const isEn = locale === "en";
+  if (
+    pathname.startsWith("/jual") ||
+    pathname.startsWith("/masuk") ||
+    pathname.startsWith("/daftar") ||
+    pathname.startsWith("/lupa-sandi") ||
+    pathname.startsWith("/admin")
+  ) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border-2 border-[#111827] bg-[#F0FDF4] p-4 sm:flex-row sm:items-center sm:p-5">
+      <div className="flex items-center gap-3.5">
+        <UnilakMartLogo className="h-11 w-11 shrink-0" />
+        <div>
+          <p className="text-sm font-extrabold text-[#111827] sm:text-base">
+            {isEn
+              ? "Got textbooks, dorm gear, or student UMKM products?"
+              : "Punya buku kuliah, barang kos, atau produk UMKM?"}
+          </p>
+          <p className="text-xs font-medium text-[#334155]">
+            {isEn
+              ? "List for free with 0% admin fee and meet safely at Unilak campus COD spots."
+              : "Tayang gratis dengan 0% biaya admin, langsung COD aman di titik kampus Unilak."}
+          </p>
+        </div>
+      </div>
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+        <Link
+          href="/jual"
+          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] px-4 py-2 text-xs font-extrabold text-[#111827] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#FDE047] active:translate-y-0 sm:flex-none"
+        >
+          {isEn ? "+ Post Listing Free" : "+ Pasang Listing Gratis"}
+        </Link>
+        <Link
+          href="/#katalog"
+          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827] transition-colors hover:bg-[#DCFCE7] active:translate-y-0 sm:flex-none"
+        >
+          {isEn ? "Browse Catalog" : "Jelajah Katalog"}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function MobileBottomNav({
   activeOrdersCount,
   isLoggedIn,
@@ -104,9 +150,8 @@ function MobileBottomNav({
         <li>
           <Link
             href="/"
-            aria-label={locale === "en" ? "Home" : "Beranda"}
             aria-current={pathname === "/" ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center rounded-xl px-1 ${
+            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 ${
               pathname === "/"
                 ? "bg-[#DCFCE7] text-[#14532D] ring-1 ring-[#111827]"
                 : "text-[#111827] hover:bg-[#F0FDF4]"
@@ -114,7 +159,7 @@ function MobileBottomNav({
           >
             <svg
               viewBox="0 0 20 20"
-              className="h-6 w-6"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.1"
@@ -122,23 +167,25 @@ function MobileBottomNav({
             >
               <path d="M3 9.5 10 3l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9.5Z" />
             </svg>
+            <span className="text-[10px] font-bold leading-none">
+              {locale === "en" ? "Home" : "Beranda"}
+            </span>
           </Link>
         </li>
 
         <li>
           <Link
             href="/#katalog"
-            aria-label={locale === "en" ? "Search products" : "Cari produk"}
             onClick={() => {
               if (typeof window !== "undefined" && window.location.pathname === "/") {
                 document.getElementById("cari-produk")?.focus();
               }
             }}
-            className="flex min-h-11 items-center justify-center rounded-xl px-1 text-[#111827] hover:bg-[#F0FDF4]"
+            className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[#111827] hover:bg-[#F0FDF4]"
           >
             <svg
               viewBox="0 0 20 20"
-              className="h-6 w-6"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.1"
@@ -147,15 +194,17 @@ function MobileBottomNav({
               <circle cx="8.5" cy="8.5" r="5.5" />
               <path d="M13 13l4 4" strokeLinecap="round" />
             </svg>
+            <span className="text-[10px] font-bold leading-none">
+              {locale === "en" ? "Search" : "Cari"}
+            </span>
           </Link>
         </li>
 
         <li>
           <Link
             href="/jual"
-            aria-label={locale === "en" ? "Create listing" : "Pasang listing"}
             aria-current={isActivePath("/jual") ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] px-1 ${
+            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-[#111827] px-1 py-1 ${
               isActivePath("/jual")
                 ? "bg-[#15803D] text-white"
                 : "bg-[#FACC15] text-[#111827]"
@@ -163,7 +212,7 @@ function MobileBottomNav({
           >
             <svg
               viewBox="0 0 20 20"
-              className="h-6 w-6"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.5"
@@ -171,6 +220,9 @@ function MobileBottomNav({
             >
               <path d="M10 4v12M4 10h12" strokeLinecap="round" />
             </svg>
+            <span className="text-[10px] font-extrabold leading-none">
+              {locale === "en" ? "Sell" : "Jual"}
+            </span>
           </Link>
         </li>
 
@@ -182,12 +234,10 @@ function MobileBottomNav({
                 ? locale === "en"
                   ? `Orders (${activeOrdersCount} active)`
                   : `Pesanan (${activeOrdersCount} aktif)`
-                : locale === "en"
-                  ? "Orders"
-                  : "Pesanan"
+                : undefined
             }
             aria-current={isActivePath("/pesanan") ? "page" : undefined}
-            className={`relative flex min-h-11 items-center justify-center rounded-xl px-1 ${
+            className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 ${
               isActivePath("/pesanan")
                 ? "bg-[#DCFCE7] text-[#14532D] ring-1 ring-[#111827]"
                 : "text-[#111827] hover:bg-[#F0FDF4]"
@@ -195,7 +245,7 @@ function MobileBottomNav({
           >
             <svg
               viewBox="0 0 20 20"
-              className="h-6 w-6"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.1"
@@ -204,10 +254,13 @@ function MobileBottomNav({
               <rect x="4" y="4" width="12" height="13" rx="2" />
               <path d="M7 8h6M7 11.5h4" strokeLinecap="round" />
             </svg>
+            <span className="text-[10px] font-bold leading-none">
+              {locale === "en" ? "Orders" : "Pesanan"}
+            </span>
             {activeOrdersCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute top-1 right-[calc(50%-18px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-extrabold text-[#111827] ring-1 ring-[#111827]"
+                className="absolute top-0.5 right-[calc(50%-18px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-extrabold text-[#111827] ring-1 ring-[#111827]"
               >
                 {activeOrdersCount}
               </span>
@@ -218,17 +271,8 @@ function MobileBottomNav({
         <li>
           <Link
             href={accountHref}
-            aria-label={
-              isLoggedIn
-                ? locale === "en"
-                  ? "KTM Profile"
-                  : "Profil KTM"
-                : locale === "en"
-                  ? "Sign In / Register"
-                  : "Masuk / Daftar"
-            }
             aria-current={accountActive ? "page" : undefined}
-            className={`relative flex min-h-11 items-center justify-center rounded-xl px-1 ${
+            className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 ${
               accountActive
                 ? "bg-[#DCFCE7] text-[#14532D] ring-1 ring-[#111827]"
                 : "text-[#111827] hover:bg-[#F0FDF4]"
@@ -236,7 +280,7 @@ function MobileBottomNav({
           >
             <svg
               viewBox="0 0 20 20"
-              className="h-6 w-6"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.1"
@@ -245,10 +289,19 @@ function MobileBottomNav({
               <circle cx="10" cy="7" r="3.2" />
               <path d="M4 17a6 6 0 0 1 12 0" strokeLinecap="round" />
             </svg>
+            <span className="text-[10px] font-bold leading-none">
+              {isLoggedIn
+                ? locale === "en"
+                  ? "Profile"
+                  : "Profil"
+                : locale === "en"
+                  ? "Sign In"
+                  : "Masuk"}
+            </span>
             {isLoggedIn && (
               <span
                 aria-hidden="true"
-                className="absolute top-2 right-[calc(50%-14px)] h-2.5 w-2.5 rounded-full bg-[#15803D] ring-2 ring-white"
+                className="absolute top-1 right-[calc(50%-14px)] h-2.5 w-2.5 rounded-full bg-[#15803D] ring-2 ring-white"
               />
             )}
           </Link>
@@ -397,7 +450,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     ? "Search textbooks, student UMKM snacks, or dorm items at Unilak"
                     : "Cari buku kuliah, jajanan UMKM, atau perlengkapan kos di Unilak"}
                 </label>
-                <div className="flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] px-3 py-1 transition-colors focus-within:bg-white">
+                <div className="search-bar-shell flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] pl-3 pr-0.5 py-0.5 transition-colors focus-within:bg-white">
                   <input
                     id="cari-produk"
                     name="q"
@@ -418,7 +471,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#111827] hover:bg-[#E2E8F0]"
+                      className="mr-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#111827] hover:bg-[#E2E8F0]"
                       aria-label={
                         isEn ? "Clear search query" : "Hapus kata kunci pencarian"
                       }
@@ -431,7 +484,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     aria-label={
                       isEn ? "Search catalog products" : "Cari produk di katalog"
                     }
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FACC15] text-[#111827] ring-1 ring-[#111827] hover:bg-[#FDE047] active:translate-x-[1px] active:translate-y-[1px]"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#FACC15] text-[#111827] ring-1 ring-[#111827] hover:bg-[#FDE047] active:translate-x-[1px] active:translate-y-[1px]"
                   >
                     <svg
                       viewBox="0 0 20 20"
@@ -816,43 +869,14 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
       <div className="flex-1">{children}</div>
 
-      <footer className="border-t-2 border-[#111827] bg-[#F8FAFC] pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8">
+      <footer className="border-t-2 border-[#111827] bg-[#F8FAFC] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
         <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-8 pb-2 sm:px-6 lg:px-10">
-          {/* Banner CTA Ringkas Footer */}
-          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border-2 border-[#111827] bg-[#F0FDF4] p-4 shadow-[3px_3px_0px_#111827] sm:flex-row sm:items-center sm:p-5">
-            <div className="flex items-center gap-3.5">
-              <UnilakMartLogo className="h-11 w-11 shrink-0" />
-              <div>
-                <p className="text-sm font-extrabold text-[#111827] sm:text-base">
-                  {isEn
-                    ? "Got textbooks, dorm gear, or student UMKM products?"
-                    : "Punya buku kuliah, barang kos, atau produk UMKM?"}
-                </p>
-                <p className="text-xs font-medium text-[#334155]">
-                  {isEn
-                    ? "List for free with 0% admin fee and meet safely at Unilak campus COD spots."
-                    : "Tayang gratis dengan 0% biaya admin, langsung COD aman di titik kampus Unilak."}
-                </p>
-              </div>
-            </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
-              <Link
-                href="/jual"
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] px-4 py-2 text-xs font-extrabold text-[#111827] shadow-[2px_2px_0px_#111827] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#FDE047] active:translate-y-0 sm:flex-none"
-              >
-                {isEn ? "+ Post Listing Free" : "+ Pasang Listing Gratis"}
-              </Link>
-              <Link
-                href="/#katalog"
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#DCFCE7] active:translate-y-0 sm:flex-none"
-              >
-                {isEn ? "Browse Catalog" : "Jelajah Katalog"}
-              </Link>
-            </div>
-          </div>
+          <Suspense fallback={null}>
+            <FooterCtaBanner locale={locale} />
+          </Suspense>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+            <div className="space-y-3 md:col-span-5">
               <Link
                 href="/"
                 className="group inline-flex items-center gap-2.5 rounded-xl"
@@ -862,146 +886,123 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                   unilakmart.id
                 </span>
               </Link>
-              <p className="text-xs font-medium leading-relaxed text-[#334155]">
+              <p className="max-w-md text-xs font-medium leading-relaxed text-[#334155]">
                 {isEn
                   ? "Campus marketplace and student UMKM storefront at Universitas Lancang Kuning. Direct cash COD at campus spots with 0% admin fee."
                   : "Pasar kampus dan etalase UMKM sivitas Universitas Lancang Kuning. Transaksi tatap muka COD tunai di titik kampus dengan 0% biaya admin."}
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                <span className="rounded-md border border-[#15803D] bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-extrabold text-[#14532D]">
-                  {isEn ? "0% Admin Fee" : "0% Biaya Admin"}
-                </span>
-                <span className="rounded-md border border-[#111827]/30 bg-[#FEF9C3] px-2 py-0.5 text-[11px] font-extrabold text-[#111827]">
-                  {isEn ? "Campus COD" : "COD Kampus"}
-                </span>
-              </div>
-              <p className="inline-flex items-start gap-1.5 text-[11px] font-semibold text-[#475569]">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
-                <span>Jl. Yos Sudarso KM 8, Rumbai, Pekanbaru</span>
+              <p className="inline-flex items-start gap-1.5 text-xs font-semibold text-[#475569]">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                <span>Jl. Yos Sudarso KM 8, Rumbai, Pekanbaru • 0% Biaya Admin</span>
               </p>
             </div>
 
-            <div>
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#111827]">
-                {isEn ? "Explore Campus" : "Jelajah Kampus"}
-              </h2>
-              <ul className="mt-2.5 space-y-0.5 text-xs font-semibold text-[#334155]">
-                <li>
-                  <Link
-                    href="/#katalog"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "Campus Catalog" : "Katalog Kampus"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/?kat=umkm#katalog"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "Student UMKM Storefront" : "Etalase UMKM Mahasiswa"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/?kat=gratis#katalog"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "Free Items Rp0" : "Barang Berbagi Rp0"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/#titik-cod"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "Campus COD Spots" : "Titik COD Kampus"}</span>
-                  </Link>
-                </li>
-              </ul>
+            <div className="grid grid-cols-2 gap-6 md:col-span-4">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#111827]">
+                  {isEn ? "Explore campus" : "Jelajah kampus"}
+                </h2>
+                <ul className="mt-2 space-y-0.5 text-xs font-semibold text-[#334155]">
+                  <li>
+                    <Link
+                      href="/#katalog"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "Campus Catalog" : "Katalog Kampus"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/?kat=umkm#katalog"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "Student UMKM" : "Etalase UMKM"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/?kat=gratis#katalog"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "Free Items Rp0" : "Barang Berbagi Rp0"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/#titik-cod"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "Campus COD Spots" : "Titik COD Kampus"}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h2 className="text-sm font-extrabold text-[#111827]">
+                  {isEn ? "Services & account" : "Layanan & akun"}
+                </h2>
+                <ul className="mt-2 space-y-0.5 text-xs font-semibold text-[#334155]">
+                  <li>
+                    <Link
+                      href="/jual"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "+ Create Listing" : "+ Pasang Listing"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/pesanan"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "COD Orders" : "Pesanan COD"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/profil"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "Profile & KTM" : "Profil & KTM"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/masuk"
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[#15803D] hover:underline"
+                    >
+                      {isEn ? "Sign In / Register" : "Masuk / Daftar"}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </div>
 
-            <div>
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#111827]">
-                {isEn ? "Services & Account" : "Layanan & Akun"}
-              </h2>
-              <ul className="mt-2.5 space-y-0.5 text-xs font-semibold text-[#334155]">
-                <li>
-                  <Link
-                    href="/jual"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "+ Create Listing" : "+ Pasang Listing"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/pesanan"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "COD Orders List" : "Daftar Pesanan COD"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/profil"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "Profile & KTM Verification" : "Profil & Verifikasi KTM"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/masuk"
-                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
-                  >
-                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                    <span>{isEn ? "Sign In / Register" : "Masuk / Daftar Akun"}</span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-2.5 rounded-2xl border-2 border-[#111827] bg-white p-4 shadow-[2px_2px_0px_#111827]">
+            <div className="space-y-2.5 rounded-2xl border-2 border-[#111827] bg-white p-4 md:col-span-3">
               <h2 className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#14532D]">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
                 <span>
                   {isEn
-                    ? "Safe & Privacy Compliant (UU PDP)"
-                    : "Aman & Patuh Privasi (UU PDP)"}
+                    ? "Privacy & Campus Rules (UU PDP)"
+                    : "Privasi & Aturan Kampus (UU PDP)"}
                 </span>
               </h2>
-              <ul className="space-y-1.5 text-xs font-medium leading-relaxed text-[#334155]">
-                <li className="flex items-start gap-1.5">
-                  <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
-                  <span>
-                    {isEn
-                      ? "Verified active Unilak students only (1 NIM, 1 Account)."
-                      : "Khusus mahasiswa aktif Unilak Terverifikasi KTM (1 NIM, 1 Akun)."}
-                  </span>
+              <ul className="list-disc space-y-1.5 pl-4 text-xs font-medium leading-relaxed text-[#334155]">
+                <li>
+                  {isEn
+                    ? "Verified active Unilak students only (1 NIM, 1 Account)."
+                    : "Khusus mahasiswa aktif Unilak Terverifikasi KTM (1 NIM, 1 Akun)."}
                 </li>
-                <li className="flex items-start gap-1.5">
-                  <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
-                  <span>
-                    {isEn
-                      ? "WhatsApp stays hidden until COD order is Scheduled."
-                      : "Nomor WhatsApp dirahasiakan hingga pesanan Dijadwalkan."}
-                  </span>
+                <li>
+                  {isEn
+                    ? "WhatsApp stays hidden until COD order is Scheduled."
+                    : "Nomor WhatsApp dirahasiakan hingga pesanan Dijadwalkan."}
                 </li>
-                <li className="flex items-start gap-1.5">
-                  <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
-                  <span>
-                    {isEn
-                      ? "No illegal goods, vapes/cigarettes, or assignment services."
-                      : "Dilarang menjual barang ilegal, rokok/vape, atau joki tugas."}
-                  </span>
+                <li>
+                  {isEn
+                    ? "No illegal goods, vapes/cigarettes, or assignment services."
+                    : "Dilarang menjual barang ilegal, rokok/vape, atau joki tugas."}
                 </li>
               </ul>
             </div>

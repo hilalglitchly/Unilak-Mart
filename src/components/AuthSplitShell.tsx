@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 import { EN_KTM_STATUS_LABELS, getDisplayLabel } from "@/lib/preview-data";
 
 interface AuthSplitShellProps {
@@ -296,13 +297,16 @@ export function AuthSplitShell({
         </section>
       )}
 
-      <section className="grid grid-cols-1 overflow-hidden rounded-3xl border-2 border-[#111827] bg-white shadow-[5px_5px_0px_#111827] md:grid-cols-12">
+      <section className="grid grid-cols-1 overflow-hidden rounded-3xl border-2 border-[#111827] bg-white shadow-[4px_4px_0px_#111827] md:grid-cols-12">
         {/* Panel Kiri: Ilustrasi & Identitas UnilakMart */}
         <div className="flex flex-col justify-between gap-5 border-b-2 border-[#111827] bg-[#F0FDF4] p-6 md:col-span-5 md:border-r-2 md:border-b-0 md:p-8">
-          <div className="space-y-2">
-            <span className="inline-block rounded-lg border border-[#111827] bg-[#FACC15] px-2.5 py-0.5 text-[11px] font-extrabold text-[#111827]">
-              {isEn ? "Unilak Campus Marketplace" : "Pasar Kampus Unilak"}
-            </span>
+          <div className="space-y-2.5">
+            <div className="inline-flex items-center gap-2">
+              <UnilakMartLogo className="h-8 w-8 shrink-0" />
+              <span className="text-sm font-extrabold tracking-tight text-[#111827]">
+                unilakmart.id
+              </span>
+            </div>
             <p className="text-sm font-bold leading-relaxed text-[#14532D]">
               {panelTagline}
             </p>

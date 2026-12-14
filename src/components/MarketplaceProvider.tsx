@@ -169,6 +169,7 @@ export interface CreateOrderInput {
 interface MarketplaceContextValue {
   authUserId: string | null;
   supabaseReady: boolean;
+  catalogError: string | null;
   refreshSupabaseData: () => Promise<void>;
   signOutAccount: () => Promise<void>;
   products: ProductItem[];
@@ -274,6 +275,7 @@ const MarketplaceContext = createContext<MarketplaceContextValue | null>(null);
 export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const [authUserId, setAuthUserId] = useState<string | null>(null);
   const [supabaseReady, setSupabaseReady] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
   const [locale, setLocale] = useState<"id" | "en">("id");
   const [themePreference, setThemePreference] = useState<
     "system" | "light" | "dark"
@@ -455,6 +457,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
 
   const refreshSupabaseData = useCallback(async () => {
     if (!isSupabaseConfigured()) return;
+    setCatalogError(null);
     try {
       const supabase = createClient();
 
@@ -499,7 +502,11 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       }
 
       const listingRows = listingsRes.data ?? [];
-      if (!listingsRes.error) {
+      if (listingsRes.error) {
+        setCatalogError(
+          listingsRes.error.message || "Gagal memuat data katalog dari server."
+        );
+      } else {
         setProducts(
           listingRows.map((row) =>
             mapDbListingToProduct(
@@ -623,9 +630,14 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       }
 
       setAuthUserId(uid);
+    } catch (err) {
+      setCatalogError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Koneksi ke server katalog terputus."
+      );
+    } finally {
       setSupabaseReady(true);
-    } catch {
-      // Tetap gunakan data pratinjau lokal jika jaringan Supabase gagal
     }
   }, []);
 
@@ -2001,6 +2013,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     () => ({
       authUserId,
       supabaseReady,
+      catalogError,
       refreshSupabaseData,
       signOutAccount,
       products,
@@ -2059,6 +2072,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     [
       authUserId,
       supabaseReady,
+      catalogError,
       refreshSupabaseData,
       signOutAccount,
       products,

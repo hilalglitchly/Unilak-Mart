@@ -164,7 +164,7 @@ function ListingCard({
             }
             data-tip-pos="bottom"
             data-tip-align="end"
-            className={`icon-tip absolute top-1.5 right-1.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] shadow-sm transition-transform active:scale-95 sm:top-2 sm:right-2 ${
+            className={`icon-tip absolute top-1.5 right-1.5 z-10 flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] shadow-sm transition-transform active:scale-95 sm:top-2 sm:right-2 ${
               isSaved
                 ? "bg-[#FACC15] text-[#111827]"
                 : "bg-white/95 text-[#111827] hover:bg-[#FEF9C3]"
@@ -267,6 +267,8 @@ function ListingCard({
 export default function Home() {
   const {
     supabaseReady,
+    catalogError,
+    refreshSupabaseData,
     products,
     savedIds,
     toggleSave,
@@ -721,7 +723,7 @@ export default function Home() {
                     type="button"
                     onClick={() => handleCategoryChange(cat.id)}
                     aria-pressed={isSelected}
-                    className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition-colors active:translate-x-[1px] active:translate-y-[1px] xl:px-3.5 xl:text-[13px] ${
+                    className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition-colors active:translate-x-[1px] active:translate-y-[1px] xl:px-3.5 xl:text-[13px] ${
                       isSelected
                         ? "border-2 border-[#111827] bg-[#15803D] text-white"
                         : "border border-[#111827]/35 bg-white text-[#111827] hover:border-[#111827] hover:bg-[#F0FDF4]"
@@ -742,7 +744,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex min-h-9 items-center rounded-lg border border-[#111827]/40 bg-[#F0FDF4] px-2.5 text-xs font-extrabold text-[#111827] hover:bg-[#DCFCE7]"
+                  className="inline-flex min-h-11 items-center rounded-xl border border-[#111827]/40 bg-[#F0FDF4] px-3 text-xs font-extrabold text-[#111827] hover:bg-[#DCFCE7]"
                 >
                   Reset
                 </button>
@@ -953,6 +955,29 @@ export default function Home() {
               </div>
             ))}
           </div>
+        ) : catalogError && visibleProducts.length === 0 ? (
+          <div
+            role="alert"
+            className="rounded-2xl border-2 border-[#991B1B] bg-[#FEF2F2] p-8 text-center"
+          >
+            <h3 className="text-lg font-extrabold text-[#991B1B]">
+              {isEn
+                ? "Could not load campus catalog"
+                : "Gagal memuat katalog kampus"}
+            </h3>
+            <p className="mx-auto mt-1.5 max-w-md text-sm font-medium text-[#111827]">
+              {isEn
+                ? `The server connection was interrupted (${catalogError}). Check your connection and try reloading.`
+                : `Koneksi ke server katalog terganggu (${catalogError}). Periksa jaringan Anda lalu coba muat ulang.`}
+            </p>
+            <button
+              type="button"
+              onClick={() => void refreshSupabaseData()}
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-6 py-2 text-sm font-bold text-white hover:bg-[#166534]"
+            >
+              {isEn ? "Reload Catalog" : "Muat Ulang Katalog"}
+            </button>
+          </div>
         ) : filteredProducts.length === 0 ? (
           <div
             role="status"
@@ -1004,7 +1029,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + CATALOG_PAGE_SIZE)}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-white px-6 py-2 text-sm font-extrabold text-[#111827] hover:bg-[#DCFCE7] active:translate-x-[1px] active:translate-y-[1px]"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white px-6 py-2 text-sm font-extrabold text-[#111827] hover:bg-[#DCFCE7] active:translate-x-[1px] active:translate-y-[1px]"
                 >
                   {isEn
                     ? `Load More (+${Math.min(CATALOG_PAGE_SIZE, filteredProducts.length - visibleCount)})`
