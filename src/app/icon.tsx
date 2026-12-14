@@ -1,14 +1,35 @@
 import { ImageResponse } from "next/og";
 import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 
-export const size = {
-  width: 192,
-  height: 192,
-};
+export function generateImageMetadata() {
+  return [
+    {
+      id: "192",
+      size: { width: 192, height: 192 },
+      contentType: "image/png",
+      alt: "Ikon UnilakMart 192x192",
+    },
+    {
+      id: "512",
+      size: { width: 512, height: 512 },
+      contentType: "image/png",
+      alt: "Ikon UnilakMart 512x512",
+    },
+    {
+      id: "maskable-512",
+      size: { width: 512, height: 512 },
+      contentType: "image/png",
+      alt: "Ikon Adaptif UnilakMart 512x512",
+    },
+  ];
+}
 
-export const contentType = "image/png";
+export default async function Icon({ id }: { id: Promise<string | number> }) {
+  const iconId = String(await id);
+  const isMaskable = iconId === "maskable-512";
+  const dimension = iconId === "192" ? 192 : 512;
+  const logoSize = isMaskable ? 372 : dimension;
 
-export default function Icon() {
   return new ImageResponse(
     (
       <div
@@ -18,11 +39,16 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          background: isMaskable ? "#15803D" : "transparent",
         }}
       >
-        <UnilakMartLogo width={192} height={192} />
+        <UnilakMartLogo
+          width={logoSize}
+          height={logoSize}
+          borderless={isMaskable}
+        />
       </div>
     ),
-    { ...size }
+    { width: dimension, height: dimension }
   );
 }

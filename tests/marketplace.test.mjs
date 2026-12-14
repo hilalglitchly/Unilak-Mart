@@ -316,3 +316,33 @@ test("auth actions, cron route, and hardening SQL enforce security invariants", 
   assert.match(hardeningSql, /position\(expected_prefix in clean_photo\)/);
   assert.match(hardeningSql, /get_my_orders_counterparty_wa/);
 });
+
+test("PWA mobile manifest and icon files define complete installability metadata", async () => {
+  const { default: manifest } = await import("../src/app/manifest.ts");
+  const data = manifest();
+
+  assert.equal(data.id, "/");
+  assert.equal(data.scope, "/");
+  assert.equal(data.start_url, "/");
+  assert.equal(data.display, "standalone");
+  assert.equal(data.orientation, "any");
+  assert.equal(data.background_color, "#F0FDF4");
+  assert.equal(data.theme_color, "#15803D");
+
+  const icons = data.icons ?? [];
+  assert.ok(icons.some((i) => i.src === "/icon/192" && i.sizes === "192x192" && i.purpose === "any"));
+  assert.ok(icons.some((i) => i.src === "/icon/512" && i.sizes === "512x512" && i.purpose === "any"));
+  assert.ok(icons.some((i) => i.src === "/icon/maskable-512" && i.sizes === "512x512" && i.purpose === "maskable"));
+
+  const shortcutUrls = (data.shortcuts ?? []).map((s) => s.url);
+  assert.deepEqual(shortcutUrls, ["/jual", "/pesanan", "/?kat=umkm#katalog"]);
+
+  assert.ok(fs.existsSync(path.join(ROOT, "src/app/apple-icon.tsx")));
+  const iconSource = fs.readFileSync(path.join(ROOT, "src/app/icon.tsx"), "utf8");
+  assert.match(iconSource, /generateImageMetadata/);
+  assert.match(iconSource, /maskable-512/);
+
+  const layoutSource = fs.readFileSync(path.join(ROOT, "src/app/layout.tsx"), "utf8");
+  assert.match(layoutSource, /appleWebApp/);
+  assert.match(layoutSource, /themeColor/);
+});

@@ -2,6 +2,7 @@
 
 import {
   ArrowUp,
+  Download,
   LogOut,
   MapPin,
   ShieldCheck,
@@ -9,7 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
 import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 import { useMarketplace } from "@/components/MarketplaceProvider";
@@ -311,6 +312,30 @@ function MobileBottomNav({
   );
 }
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
+
+function subscribeStandaloneMode(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const mq = window.matchMedia("(display-mode: standalone)");
+  mq.addEventListener("change", onStoreChange);
+  window.addEventListener("appinstalled", onStoreChange);
+  return () => {
+    mq.removeEventListener("change", onStoreChange);
+    window.removeEventListener("appinstalled", onStoreChange);
+  };
+}
+
+function getStandaloneModeSnapshot() {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
+  );
+}
+
 export function SiteChrome({ children }: { children: ReactNode }) {
   const router = useRouter();
   const {
@@ -340,8 +365,63 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  const [isIOSDevice, setIsIOSDevice] = useState(false);
+  const [installedInSession, setInstalledInSession] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] =
+    useState<BeforeInstallPromptEvent | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const isStandaloneDisplay = useSyncExternalStore(
+    subscribeStandaloneMode,
+    getStandaloneModeSnapshot,
+    () => false
+  );
+  const isStandalonePwa = isStandaloneDisplay || installedInSession;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPromptEvent(event as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setInstallPromptEvent(null);
+      setInstalledInSession(true);
+      setInstallGuideOpen(false);
+      showToast(
+        locale === "en"
+          ? "UnilakMart has been added to your home screen."
+          : "UnilakMart berhasil dipasang ke layar utama."
+      );
+    };
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
+  }, [locale, showToast]);
+
+  const handleInstallPwaClick = async () => {
+    setMobileMenuOpen(false);
+    if (installPromptEvent) {
+      await installPromptEvent.prompt();
+      const choice = await installPromptEvent.userChoice;
+      setInstallPromptEvent(null);
+      if (choice.outcome === "accepted") {
+        setInstalledInSession(true);
+      }
+      return;
+    }
+    const ua = typeof window !== "undefined" ? window.navigator.userAgent : "";
+    setIsIOSDevice(
+      /iPad|iPhone|iPod/.test(ua) &&
+        !("MSStream" in (window as unknown as Record<string, unknown>))
+    );
+    setInstallGuideOpen(true);
+  };
 
   const handleHeaderSignOut = async () => {
     if (signingOut) return;
@@ -853,6 +933,17 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               >
                 {isEn ? "Campus COD Spots" : "Titik COD Kampus"}
               </Link>
+              {!isStandalonePwa && (
+                <button
+                  id="btn-pasang-pwa"
+                  type="button"
+                  onClick={() => void handleInstallPwaClick()}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#111827] bg-[#F0FDF4] px-3 text-left text-xs font-extrabold text-[#14532D] hover:bg-[#DCFCE7]"
+                >
+                  <Download className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span>{isEn ? "Install App on Phone" : "Pasang Aplikasi di HP"}</span>
+                </button>
+              )}
               {showAdminLink && (
                 <Link
                   href="/admin"
@@ -1175,6 +1266,82 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             ))}
           </ul>
         )}
+      </ModalDialog>
+
+      <ModalDialog
+        id="modal-panduan-pwa"
+        open={installGuideOpen}
+        onClose={() => setInstallGuideOpen(false)}
+        titleId="judul-modal-pwa"
+        maxWidthClass="max-w-md"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <UnilakMartLogo className="h-10 w-10 shrink-0" />
+            <div>
+              <h2 id="judul-modal-pwa" className="text-base font-extrabold text-[#111827]">
+                {isEn ? "Install UnilakMart on Your Phone" : "Pasang UnilakMart di HP"}
+              </h2>
+              <p className="text-xs font-medium text-[#475569]">
+                {isEn
+                  ? "Open the campus market faster right from your home screen."
+                  : "Buka pasar kampus lebih cepat langsung dari layar utama HP."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setInstallGuideOpen(false)}
+            aria-label={isEn ? "Close install guide" : "Tutup panduan pasang aplikasi"}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#E2E8F0]"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <ol className="mt-4 space-y-2.5 rounded-2xl border-2 border-[#111827] bg-[#F0FDF4] p-4 text-xs font-semibold leading-relaxed text-[#111827]">
+          {isIOSDevice ? (
+            <>
+              <li>
+                <span className="font-extrabold text-[#14532D]">1. </span>
+                {isEn
+                  ? "Tap the Share icon in the Safari toolbar."
+                  : "Ketuk ikon Bagikan (Share) di bilah bawah Safari."}
+              </li>
+              <li>
+                <span className="font-extrabold text-[#14532D]">2. </span>
+                {isEn
+                  ? 'Select "Add to Home Screen", then tap "Add".'
+                  : 'Pilih "Tambah ke Layar Utama", lalu ketuk "Tambah".'}
+              </li>
+            </>
+          ) : (
+            <>
+              <li>
+                <span className="font-extrabold text-[#14532D]">1. </span>
+                {isEn
+                  ? "Open your browser menu (three dots in the top-right corner)."
+                  : "Buka menu browser (ikon titik tiga di pojok kanan atas)."}
+              </li>
+              <li>
+                <span className="font-extrabold text-[#14532D]">2. </span>
+                {isEn
+                  ? 'Tap "Install app" or "Add to Home screen", then confirm.'
+                  : 'Pilih "Instal aplikasi" atau "Tambahkan ke layar utama", lalu konfirmasi.'}
+              </li>
+            </>
+          )}
+        </ol>
+
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setInstallGuideOpen(false)}
+            className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-5 text-xs font-extrabold text-white hover:bg-[#166534]"
+          >
+            {isEn ? "Got It" : "Mengerti"}
+          </button>
+        </div>
       </ModalDialog>
 
       {toastMessage && (

@@ -2,10 +2,12 @@ export function UnilakMartLogo({
   className,
   width,
   height,
+  borderless = false,
 }: {
   className?: string;
   width?: number;
   height?: number;
+  borderless?: boolean;
 }) {
   return (
     <svg
@@ -17,16 +19,18 @@ export function UnilakMartLogo({
       className={className}
       aria-hidden="true"
     >
-      <rect
-        x="5"
-        y="5"
-        width="190"
-        height="190"
-        rx="43"
-        fill="#15803D"
-        stroke="#111827"
-        strokeWidth="10"
-      />
+      {!borderless && (
+        <rect
+          x="5"
+          y="5"
+          width="190"
+          height="190"
+          rx="43"
+          fill="#15803D"
+          stroke="#111827"
+          strokeWidth="10"
+        />
+      )}
       <rect x="96" y="28" width="8" height="78" rx="4" fill="#111827" />
       <path
         d="M100 28L122 34L100 41Z"

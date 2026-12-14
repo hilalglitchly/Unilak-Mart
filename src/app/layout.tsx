@@ -36,12 +36,21 @@ export const metadata: Metadata = {
     description:
       "Jual-beli buku kuliah, barang kos, dan UMKM mahasiswa Universitas Lancang Kuning dengan COD kampus 0% biaya admin.",
   },
+  appleWebApp: {
+    capable: true,
+    title: "UnilakMart",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#15803D" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
