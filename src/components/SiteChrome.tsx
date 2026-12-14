@@ -1,6 +1,14 @@
 "use client";
 
-import { LogOut, X } from "lucide-react";
+import {
+  ArrowUp,
+  BadgeCheck,
+  ChevronRight,
+  LogOut,
+  MapPin,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
@@ -89,6 +97,7 @@ function MobileBottomNav({
   return (
     <nav
       aria-label="Navigasi bawah mobile"
+      style={{ viewTransitionName: "site-bottom-nav" }}
       className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#111827] bg-white pt-1.5 pr-[max(0.5rem,env(safe-area-inset-right,0px))] pb-[max(0.45rem,env(safe-area-inset-bottom,0px))] pl-[max(0.5rem,env(safe-area-inset-left,0px))] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
@@ -365,15 +374,16 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       {/* Header satu baris bersih di desktop, ringkas di mobile */}
       <header
         ref={headerRef}
+        style={{ viewTransitionName: "site-header" }}
         className="border-b-2 border-[#111827] bg-white lg:sticky lg:top-0 lg:z-40"
       >
         <div className="mx-auto max-w-[1440px] px-3 py-2.5 sm:px-5 lg:px-10">
           <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 xl:gap-4">
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl py-0.5 pr-1 lg:gap-2.5"
+              className="group inline-flex min-h-11 items-center gap-1.5 rounded-xl py-0.5 pr-1 lg:gap-2.5"
             >
-              <UnilakMartLogo className="h-9 w-9 shrink-0 lg:h-10 lg:w-10" />
+              <UnilakMartLogo className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105 lg:h-10 lg:w-10" />
               <span className="text-sm font-extrabold tracking-tight text-[#111827] min-[380px]:text-base xl:text-xl">
                 unilakmart<span className="max-[370px]:hidden">.id</span>
               </span>
@@ -807,137 +817,224 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <div className="flex-1">{children}</div>
 
       <footer className="border-t-2 border-[#111827] bg-[#F8FAFC] pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8">
-        <div className="mx-auto max-w-[1440px] space-y-6 px-4 pt-8 pb-2 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-8 pb-2 sm:px-6 lg:px-10">
+          {/* Banner CTA Ringkas Footer */}
+          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border-2 border-[#111827] bg-[#F0FDF4] p-4 shadow-[3px_3px_0px_#111827] sm:flex-row sm:items-center sm:p-5">
+            <div className="flex items-center gap-3.5">
+              <UnilakMartLogo className="h-11 w-11 shrink-0" />
+              <div>
+                <p className="text-sm font-extrabold text-[#111827] sm:text-base">
+                  {isEn
+                    ? "Got textbooks, dorm gear, or student UMKM products?"
+                    : "Punya buku kuliah, barang kos, atau produk UMKM?"}
+                </p>
+                <p className="text-xs font-medium text-[#334155]">
+                  {isEn
+                    ? "List for free with 0% admin fee and meet safely at Unilak campus COD spots."
+                    : "Tayang gratis dengan 0% biaya admin, langsung COD aman di titik kampus Unilak."}
+                </p>
+              </div>
+            </div>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+              <Link
+                href="/jual"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] px-4 py-2 text-xs font-extrabold text-[#111827] shadow-[2px_2px_0px_#111827] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#FDE047] active:translate-y-0 sm:flex-none"
+              >
+                {isEn ? "+ Post Listing Free" : "+ Pasang Listing Gratis"}
+              </Link>
+              <Link
+                href="/#katalog"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#111827] bg-white px-4 py-2 text-xs font-bold text-[#111827] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#DCFCE7] active:translate-y-0 sm:flex-none"
+              >
+                {isEn ? "Browse Catalog" : "Jelajah Katalog"}
+              </Link>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-2.5">
-              <div className="inline-flex items-center gap-2.5">
-                <UnilakMartLogo className="h-9 w-9 shrink-0" />
+            <div className="space-y-3">
+              <Link
+                href="/"
+                className="group inline-flex items-center gap-2.5 rounded-xl"
+              >
+                <UnilakMartLogo className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105" />
                 <span className="text-base font-extrabold tracking-tight text-[#111827]">
                   unilakmart.id
                 </span>
-              </div>
+              </Link>
               <p className="text-xs font-medium leading-relaxed text-[#334155]">
                 {isEn
                   ? "Campus marketplace and student UMKM storefront at Universitas Lancang Kuning. Direct cash COD at campus spots with 0% admin fee."
                   : "Pasar kampus dan etalase UMKM sivitas Universitas Lancang Kuning. Transaksi tatap muka COD tunai di titik kampus dengan 0% biaya admin."}
               </p>
+              <div className="flex flex-wrap gap-1.5">
+                <span className="rounded-md border border-[#15803D] bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-extrabold text-[#14532D]">
+                  {isEn ? "0% Admin Fee" : "0% Biaya Admin"}
+                </span>
+                <span className="rounded-md border border-[#111827]/30 bg-[#FEF9C3] px-2 py-0.5 text-[11px] font-extrabold text-[#111827]">
+                  {isEn ? "Campus COD" : "COD Kampus"}
+                </span>
+              </div>
+              <p className="inline-flex items-start gap-1.5 text-[11px] font-semibold text-[#475569]">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                <span>Jl. Yos Sudarso KM 8, Rumbai, Pekanbaru</span>
+              </p>
             </div>
 
             <div>
-              <h2 className="text-xs font-extrabold uppercase tracking-wide text-[#111827]">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#111827]">
                 {isEn ? "Explore Campus" : "Jelajah Kampus"}
               </h2>
-              <ul className="mt-2 space-y-0.5 text-xs font-semibold text-[#334155]">
+              <ul className="mt-2.5 space-y-0.5 text-xs font-semibold text-[#334155]">
                 <li>
                   <Link
                     href="/#katalog"
-                    className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
                   >
-                    {isEn ? "Campus Catalog" : "Katalog Kampus"}
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "Campus Catalog" : "Katalog Kampus"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/#etalase-umkm"
-                    className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                    href="/?kat=umkm#katalog"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
                   >
-                    {isEn ? "Student UMKM Storefront" : "Etalase UMKM Mahasiswa"}
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "Student UMKM Storefront" : "Etalase UMKM Mahasiswa"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/?kat=gratis#katalog"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
+                  >
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "Free Items Rp0" : "Barang Berbagi Rp0"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/#titik-cod"
-                    className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
                   >
-                    {isEn ? "Campus COD Spots" : "Titik COD Kampus"}
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "Campus COD Spots" : "Titik COD Kampus"}</span>
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h2 className="text-xs font-extrabold uppercase tracking-wide text-[#111827]">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#111827]">
                 {isEn ? "Services & Account" : "Layanan & Akun"}
               </h2>
-              <ul className="mt-2 space-y-0.5 text-xs font-semibold text-[#334155]">
+              <ul className="mt-2.5 space-y-0.5 text-xs font-semibold text-[#334155]">
                 <li>
                   <Link
                     href="/jual"
-                    className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
                   >
-                    {isEn ? "+ Create Listing" : "+ Pasang Listing"}
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "+ Create Listing" : "+ Pasang Listing"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/pesanan"
-                    className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
                   >
-                    {isEn ? "COD Orders List" : "Daftar Pesanan COD"}
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "COD Orders List" : "Daftar Pesanan COD"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/profil"
-                    className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
                   >
-                    {isEn ? "Profile & KTM Verification" : "Profil & Verifikasi KTM"}
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "Profile & KTM Verification" : "Profil & Verifikasi KTM"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/masuk"
-                    className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                    className="footer-link inline-flex min-h-11 items-center gap-1.5 hover:text-[#15803D]"
                   >
-                    {isEn ? "Sign In / Register" : "Masuk / Daftar Akun"}
+                    <ChevronRight className="footer-link-arrow h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                    <span>{isEn ? "Sign In / Register" : "Masuk / Daftar Akun"}</span>
                   </Link>
                 </li>
               </ul>
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-[#111827]/25 bg-white p-4">
-              <h2 className="text-xs font-extrabold text-[#14532D]">
-                {isEn
-                  ? "Safe & Privacy Compliant (UU PDP)"
-                  : "Aman & Patuh Privasi (UU PDP)"}
+            <div className="space-y-2.5 rounded-2xl border-2 border-[#111827] bg-white p-4 shadow-[2px_2px_0px_#111827]">
+              <h2 className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#14532D]">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                <span>
+                  {isEn
+                    ? "Safe & Privacy Compliant (UU PDP)"
+                    : "Aman & Patuh Privasi (UU PDP)"}
+                </span>
               </h2>
-              <p className="text-xs font-medium leading-relaxed text-[#334155]">
-                {isEn
-                  ? "Exclusively for KTM-verified active students. Prohibited items include illegal goods, cigarettes/vapes, and academic ghostwriting services."
-                  : "Hanya mahasiswa aktif berstatus Terverifikasi KTM. Dilarang menjual barang ilegal, rokok/vape, maupun jasa joki tugas/skripsi."}
-              </p>
-              <p className="text-xs font-medium leading-relaxed text-[#475569]">
-                {isEn ? (
-                  <>
-                    WhatsApp numbers remain private and unlock only after an order
-                    is <strong className="text-[#111827]">Scheduled</strong>.
-                  </>
-                ) : (
-                  <>
-                    Nomor WhatsApp dirahasiakan dan baru terbuka setelah status
-                    pesanan <strong className="text-[#111827]">Dijadwalkan</strong>.
-                  </>
-                )}
-              </p>
+              <ul className="space-y-1.5 text-xs font-medium leading-relaxed text-[#334155]">
+                <li className="flex items-start gap-1.5">
+                  <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? "Verified active Unilak students only (1 NIM, 1 Account)."
+                      : "Khusus mahasiswa aktif Unilak Terverifikasi KTM (1 NIM, 1 Akun)."}
+                  </span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? "WhatsApp stays hidden until COD order is Scheduled."
+                      : "Nomor WhatsApp dirahasiakan hingga pesanan Dijadwalkan."}
+                  </span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? "No illegal goods, vapes/cigarettes, or assignment services."
+                      : "Dilarang menjual barang ilegal, rokok/vape, atau joki tugas."}
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-2 border-t border-[#111827]/15 pt-4 text-xs font-semibold text-[#475569] sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#111827]/15 pt-4 text-xs font-semibold text-[#475569]">
             <p>
               {isEn
-                ? "UnilakMart Release 1 • Universitas Lancang Kuning Pekanbaru."
-                : "UnilakMart Rilis 1 • Universitas Lancang Kuning Pekanbaru."}
+                ? "© 2026 UnilakMart Release 1 • Universitas Lancang Kuning Pekanbaru."
+                : "© 2026 UnilakMart Rilis 1 • Universitas Lancang Kuning Pekanbaru."}
             </p>
-            {showAdminLink && (
-              <Link
-                href="/admin"
-                className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+            <div className="flex items-center gap-3">
+              {showAdminLink && (
+                <Link
+                  href="/admin"
+                  className="inline-flex min-h-11 items-center underline hover:text-[#111827]"
+                >
+                  {isEn
+                    ? "Admin Moderation Panel"
+                    : "Panel Moderasi Admin"}
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                aria-label={isEn ? "Back to top" : "Kembali ke atas"}
+                data-tooltip={isEn ? "Back to top" : "Kembali ke atas"}
+                data-tip-align="end"
+                className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#DCFCE7] active:translate-y-0"
               >
-                {isEn
-                  ? "Admin Moderation Panel"
-                  : "Panel Moderasi Admin"}
-              </Link>
-            )}
+                <ArrowUp className="h-4.5 w-4.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </footer>
@@ -1083,7 +1180,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed right-4 bottom-20 z-50 max-w-xs rounded-2xl border-2 border-[#111827] bg-[#15803D] px-4 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111827] md:bottom-6"
+          className="toast-enter pointer-events-none fixed right-4 bottom-20 z-50 max-w-xs rounded-2xl border-2 border-[#111827] bg-[#15803D] px-4 py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111827] md:bottom-6"
         >
           {toastMessage}
         </div>

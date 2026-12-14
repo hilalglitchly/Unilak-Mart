@@ -190,7 +190,7 @@ function ListingCard({
                 width={360}
                 height={240}
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                className="h-full w-full object-cover"
+                className="card-zoom-img h-full w-full object-cover"
               />
             ) : (
               <ProductIllustration type={item.illustration} className="h-20 w-28 sm:h-24 sm:w-32" />
@@ -608,7 +608,7 @@ export default function Home() {
           <div className="hidden justify-center md:flex md:col-span-5">
             <svg
               viewBox="0 0 420 340"
-              className="h-auto w-full max-w-[250px] lg:max-w-[350px]"
+              className="hero-reveal h-auto w-full max-w-[250px] lg:max-w-[350px]"
               role="img"
               aria-label="Ilustrasi kartun mahasiswa Unilak membawa tas belanja COD Kampus dan laptop"
             >

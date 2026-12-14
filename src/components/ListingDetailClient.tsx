@@ -689,7 +689,7 @@ export function ListingDetailClient({ id }: { id: string }) {
                         width={360}
                         height={240}
                         sizes="(max-width: 640px) 50vw, 25vw"
-                        className="h-full w-full object-cover"
+                        className="card-zoom-img h-full w-full object-cover"
                       />
                     ) : (
                       <ProductIllustration type={rel.illustration} className="h-20 w-28" />

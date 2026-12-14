@@ -360,7 +360,7 @@ export function SellerStorefrontClient({
                         width={360}
                         height={270}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="h-full w-full object-cover"
+                        className="card-zoom-img h-full w-full object-cover"
                       />
                     ) : (
                       <ProductIllustration
