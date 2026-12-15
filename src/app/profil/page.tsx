@@ -564,7 +564,7 @@ function ProfilIdentityForm({
         }}
       />
 
-      <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#111827]/40 bg-[#FEF9C3]/75 p-3 text-xs font-semibold leading-snug text-[#111827]">
+      <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#111827]/40 bg-[#FEF9C3] px-3.5 py-2.5 text-xs font-semibold leading-snug text-[#111827]">
         <input
           type="checkbox"
           checked={pdpConsent}
@@ -572,7 +572,7 @@ function ProfilIdentityForm({
             setPdpConsent(e.target.checked);
             setFormError("");
           }}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[#15803D]"
+          className="h-5 w-5 shrink-0 accent-[#15803D]"
         />
         <span>
           {isEn
@@ -1503,7 +1503,7 @@ export default function ProfilPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="edit-kategori-listing"
@@ -1548,7 +1548,7 @@ export default function ProfilPage() {
                 </select>
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <label
                   htmlFor="edit-fakultas-listing"
                   className="block text-xs font-extrabold text-[#111827]"
@@ -1572,12 +1572,19 @@ export default function ProfilPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2 rounded-xl border border-[#111827]/25 bg-[#F8FAFC] p-3">
-                <label
-                  htmlFor="edit-harga-listing"
-                  className="block text-xs font-extrabold text-[#111827]"
-                >
-                  {isEn ? "Price (Rp)" : "Harga (Rp)"}
-                </label>
+                <div className="flex items-baseline justify-between gap-2">
+                  <label
+                    htmlFor="edit-harga-listing"
+                    className="block text-xs font-extrabold text-[#111827]"
+                  >
+                    {isEn ? "Price (Rp)" : "Harga (Rp)"}
+                  </label>
+                  {!editIsFree && Number(editPriceText.replace(/[^\d]/g, "")) > 0 && (
+                    <span className="text-[11px] font-extrabold text-[#15803D]">
+                      {formatRupiah(Number(editPriceText.replace(/[^\d]/g, "")), locale)}
+                    </span>
+                  )}
+                </div>
                 <input
                   id="edit-harga-listing"
                   type="number"
@@ -1591,13 +1598,7 @@ export default function ProfilPage() {
                   }}
                   className="min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827] disabled:opacity-50 sm:text-sm"
                 />
-                {!editIsFree && Number(editPriceText.replace(/[^\d]/g, "")) > 0 && (
-                  <p className="text-[11px] font-extrabold text-[#15803D]">
-                    {isEn ? "Preview:" : "Pratinjau:"}{" "}
-                    {formatRupiah(Number(editPriceText.replace(/[^\d]/g, "")), locale)}
-                  </p>
-                )}
-                <label className="flex min-h-10 items-center gap-2 text-xs font-bold text-[#111827]">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-[#111827]">
                   <input
                     type="checkbox"
                     checked={editIsFree}
@@ -1625,7 +1626,7 @@ export default function ProfilPage() {
                   onChange={(e) => setEditStock(Math.max(0, Number(e.target.value) || 0))}
                   className="min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827] disabled:opacity-50 sm:text-sm"
                 />
-                <label className="flex min-h-10 items-center gap-2 text-xs font-bold text-[#111827]">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-[#111827]">
                   <input
                     type="checkbox"
                     checked={editAlwaysAvailable}
@@ -1639,17 +1640,30 @@ export default function ProfilPage() {
               </div>
             </div>
 
-            <label className="flex min-h-11 items-center gap-2.5 rounded-xl border border-[#111827]/25 bg-[#FEF9C3] px-3 py-2 text-xs font-bold text-[#111827]">
+            <label
+              className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 transition-colors ${
+                editIsUmkm
+                  ? "border-[#15803D] bg-[#FEF9C3]"
+                  : "border-[#111827]/40 bg-[#FEF9C3] hover:border-[#111827]"
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={editIsUmkm}
                 onChange={(e) => setEditIsUmkm(e.target.checked)}
                 className="h-5 w-5 shrink-0 accent-[#15803D]"
               />
-              <span>
-                {isEn
-                  ? "Show in Free Student UMKM Showcase strip"
-                  : "Tampilkan di Etalase UMKM Mahasiswa Gratis"}
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-extrabold text-[#111827] sm:text-sm">
+                  {isEn
+                    ? "Feature in Student UMKM Showcase"
+                    : "Tampilkan di Etalase UMKM Beranda"}
+                </span>
+                <span className="mt-0.5 block text-[11px] font-medium text-[#475569]">
+                  {isEn
+                    ? "Highlight this listing in the top home strip for student businesses (free)."
+                    : "Sorot listing ini di bagian atas beranda khusus produk atau jasa mahasiswa (gratis)."}
+                </span>
               </span>
             </label>
 
@@ -1733,56 +1747,69 @@ export default function ProfilPage() {
                 </p>
               )}
               {(editKeepImages.length > 0 || editNewImages.length > 0) && (
-                <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {editKeepImages.map((url, idx) => (
                     <li
                       key={`${url}-${idx}`}
-                      className="rounded-xl border border-[#111827] bg-[#F8FAFC] p-2"
+                      className="rounded-xl border-2 border-[#111827] bg-[#F8FAFC]"
                     >
                       <Image
                         unoptimized
                         src={url}
                         alt={isEn ? `Saved photo ${idx + 1}` : `Foto tersimpan ${idx + 1}`}
-                        width={120}
-                        height={88}
-                        className="h-20 w-full rounded-lg object-cover"
+                        width={160}
+                        height={100}
+                        className="h-24 w-full rounded-t-[10px] object-cover"
                       />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditKeepImages((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        className="mt-1 min-h-9 w-full rounded-lg border border-[#111827]/40 bg-white text-[11px] font-bold text-[#991B1B]"
-                      >
-                        {isEn ? "Remove Photo" : "Hapus Foto"}
-                      </button>
+                      <div className="flex items-center justify-between gap-1.5 border-t border-[#111827]/20 px-2 py-1">
+                        <span className="truncate text-[11px] font-bold text-[#475569]">
+                          {isEn ? `Photo ${idx + 1}` : `Foto ${idx + 1}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditKeepImages((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label={isEn ? `Remove saved photo ${idx + 1}` : `Hapus foto ${idx + 1}`}
+                          data-tooltip={isEn ? "Remove photo" : "Hapus foto"}
+                          data-tip-align="end"
+                          className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#111827]/40 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </li>
                   ))}
                   {editNewImages.map((img, idx) => (
                     <li
                       key={`${img.name}-${idx}`}
-                      className="rounded-xl border-2 border-[#15803D] bg-[#F0FDF4] p-2"
+                      className="rounded-xl border-2 border-[#15803D] bg-[#F0FDF4]"
                     >
                       <Image
                         unoptimized
                         src={img.url}
                         alt={isEn ? `New photo ${idx + 1}` : `Foto baru ${idx + 1}`}
-                        width={120}
-                        height={88}
-                        className="h-20 w-full rounded-lg object-cover"
+                        width={160}
+                        height={100}
+                        className="h-24 w-full rounded-t-[10px] object-cover"
                       />
-                      <p className="mt-0.5 text-[10px] font-bold text-[#14532D]">
-                        {img.compressedKb} KB
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditNewImages((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        className="mt-1 min-h-9 w-full rounded-lg border border-[#111827]/40 bg-white text-[11px] font-bold text-[#991B1B]"
-                      >
-                        {isEn ? "Remove New" : "Batalkan"}
-                      </button>
+                      <div className="flex items-center justify-between gap-1.5 border-t border-[#15803D]/25 px-2 py-1">
+                        <span className="truncate text-[11px] font-bold text-[#14532D]">
+                          {img.compressedKb} KB
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditNewImages((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label={isEn ? `Remove new photo ${idx + 1}` : `Batalkan foto baru ${idx + 1}`}
+                          data-tooltip={isEn ? "Cancel" : "Batalkan"}
+                          data-tip-align="end"
+                          className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#111827]/40 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>

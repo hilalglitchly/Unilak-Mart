@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -340,28 +340,33 @@ export default function JualPage() {
                 {compressedImages.map((img, idx) => (
                   <li
                     key={`${img.name}-${idx}`}
-                    className="rounded-xl border-2 border-[#111827] bg-[#F0FDF4] p-2"
+                    className="rounded-xl border-2 border-[#111827] bg-[#F0FDF4]"
                   >
                     <Image
                       unoptimized
                       src={img.url}
                       alt={isEn ? `Photo preview ${idx + 1}` : `Pratinjau foto ${idx + 1}`}
-                      width={160}
-                      height={110}
-                      className="h-24 w-full rounded-lg object-cover"
+                      width={200}
+                      height={120}
+                      className="h-28 w-full rounded-t-[10px] object-cover"
                     />
-                    <p className="mt-1 text-[11px] font-bold text-[#14532D]">
-                      {img.originalKb} KB {isEn ? "to" : "ke"} {img.compressedKb} KB
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCompressedImages((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="mt-1 min-h-11 w-full rounded-lg border border-[#111827] bg-white text-xs font-bold text-[#991B1B]"
-                    >
-                      {isEn ? "Remove" : "Hapus"}
-                    </button>
+                    <div className="flex items-center justify-between gap-1.5 border-t border-[#111827]/20 px-2.5 py-1.5">
+                      <span className="truncate text-[11px] font-bold text-[#14532D]">
+                        {img.originalKb} KB → {img.compressedKb} KB
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCompressedImages((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        aria-label={isEn ? `Remove photo ${idx + 1}` : `Hapus foto ${idx + 1}`}
+                        data-tooltip={isEn ? "Remove photo" : "Hapus foto"}
+                        data-tip-align="end"
+                        className="icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#111827]/40 bg-white text-[#991B1B] hover:bg-[#FEF2F2]"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -394,7 +399,7 @@ export default function JualPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="kategori-listing"
@@ -406,32 +411,11 @@ export default function JualPage() {
                 id="kategori-listing"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ProductItem["category"])}
-                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold sm:text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827] sm:text-sm"
               >
                 {EDITABLE_LISTING_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
                     {isEn ? EN_CATEGORY_LABELS[c.id] : c.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="fakultas-listing"
-                className="block text-xs font-extrabold text-[#111827]"
-              >
-                {isEn ? "Related Faculty" : "Fakultas Terkait"}
-              </label>
-              <select
-                id="fakultas-listing"
-                value={faculty}
-                onChange={(e) => setFaculty(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold sm:text-sm"
-              >
-                {FACULTIES.map((f) => (
-                  <option key={f} value={f}>
-                    {getFacultyFullName(f)}
                   </option>
                 ))}
               </select>
@@ -448,7 +432,7 @@ export default function JualPage() {
                 id="kondisi-listing"
                 value={condition}
                 onChange={(e) => setCondition(e.target.value as ItemCondition)}
-                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold sm:text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827] sm:text-sm"
               >
                 {CONDITIONS.map((cond) => (
                   <option key={cond} value={cond}>
@@ -457,16 +441,44 @@ export default function JualPage() {
                 ))}
               </select>
             </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="fakultas-listing"
+                className="block text-xs font-extrabold text-[#111827]"
+              >
+                {isEn ? "Related Faculty" : "Fakultas Terkait"}
+              </label>
+              <select
+                id="fakultas-listing"
+                value={faculty}
+                onChange={(e) => setFaculty(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-semibold text-[#111827] sm:text-sm"
+              >
+                {FACULTIES.map((f) => (
+                  <option key={f} value={f}>
+                    {getFacultyFullName(f)}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <label
-                htmlFor="harga-listing"
-                className="block text-xs font-extrabold text-[#111827]"
-              >
-                {isEn ? "Price in IDR (Supports Free Rp0)" : "Harga Rupiah (Mendukung Rp0 Hibah)"}
-              </label>
+              <div className="flex items-baseline justify-between gap-2">
+                <label
+                  htmlFor="harga-listing"
+                  className="block text-xs font-extrabold text-[#111827]"
+                >
+                  {isEn ? "Price (IDR)" : "Harga (Rp)"}
+                </label>
+                {!isFree && Number(priceText.replace(/[^\d]/g, "")) > 0 && (
+                  <span className="text-xs font-extrabold text-[#15803D]">
+                    {formatRupiah(Number(priceText.replace(/[^\d]/g, "")), locale)}
+                  </span>
+                )}
+              </div>
               <input
                 id="harga-listing"
                 type="text"
@@ -477,18 +489,12 @@ export default function JualPage() {
                 placeholder={isEn ? "Example: 45000" : "Contoh: 45000"}
                 className="min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 py-2 text-base font-bold text-[#111827] disabled:bg-[#E2E8F0] sm:text-sm"
               />
-              {!isFree && Number(priceText.replace(/[^\d]/g, "")) > 0 && (
-                <p className="text-xs font-extrabold text-[#15803D]">
-                  {isEn ? "Price preview:" : "Pratinjau harga:"}{" "}
-                  {formatRupiah(Number(priceText.replace(/[^\d]/g, "")), locale)}
-                </p>
-              )}
-              <label className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-[#111827]">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-xs font-bold text-[#111827]">
                 <input
                   type="checkbox"
                   checked={isFree}
                   onChange={(e) => setIsFree(e.target.checked)}
-                  className="h-5 w-5 accent-[#15803D]"
+                  className="h-5 w-5 shrink-0 accent-[#15803D]"
                 />
                 <span>{isEn ? "Giveaway / Free (Rp0)" : "Hibah / Gratis (Rp0)"}</span>
               </label>
@@ -511,37 +517,48 @@ export default function JualPage() {
                 onChange={(e) => setStock(Math.max(1, Number(e.target.value) || 1))}
                 className="min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 py-2 text-base font-bold text-[#111827] disabled:bg-[#E2E8F0] sm:text-sm"
               />
-              <label className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-[#111827]">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-xs font-bold text-[#111827]">
                 <input
                   type="checkbox"
                   checked={alwaysAvailable}
                   onChange={(e) => setAlwaysAvailable(e.target.checked)}
-                  className="h-5 w-5 accent-[#15803D]"
+                  className="h-5 w-5 shrink-0 accent-[#15803D]"
                 />
                 <span>
                   {isEn
-                    ? "Always Available (UMKM / Service / Snacks)"
-                    : "Selalu Tersedia (Produk UMKM / Jasa / Jajanan)"}
+                    ? "Always Available (UMKM / Service)"
+                    : "Selalu Tersedia (UMKM / Jasa)"}
                 </span>
               </label>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#111827]/40 bg-[#FEF9C3]/75 p-3">
-            <label className="flex min-h-11 items-start gap-2.5 text-xs font-semibold text-[#111827]">
-              <input
-                type="checkbox"
-                checked={isUmkm}
-                onChange={(e) => setIsUmkm(e.target.checked)}
-                className="mt-0.5 h-5 w-5 shrink-0 accent-[#15803D]"
-              />
-              <span>
+          <label
+            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 transition-colors ${
+              isUmkm
+                ? "border-[#15803D] bg-[#FEF9C3]"
+                : "border-[#111827]/40 bg-[#FEF9C3] hover:border-[#111827]"
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={isUmkm}
+              onChange={(e) => setIsUmkm(e.target.checked)}
+              className="h-5 w-5 shrink-0 accent-[#15803D]"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-extrabold text-[#111827] sm:text-sm">
                 {isEn
-                  ? "Feature in the Student UMKM strip on the home page."
-                  : "Tampilkan di Etalase UMKM bagian atas beranda."}
+                  ? "Feature in Student UMKM Showcase"
+                  : "Tampilkan di Etalase UMKM Beranda"}
               </span>
-            </label>
-          </div>
+              <span className="mt-0.5 block text-[11px] font-medium text-[#475569]">
+                {isEn
+                  ? "Highlight this listing in the top home strip for student businesses (free)."
+                  : "Sorot listing ini di bagian atas beranda khusus produk atau jasa mahasiswa (gratis)."}
+              </span>
+            </span>
+          </label>
 
           <div>
             <label
@@ -576,20 +593,27 @@ export default function JualPage() {
               {isEn ? "Supported Campus COD Spots" : "Titik Spot COD Kampus yang Dilayani"}
             </legend>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {activeSpots.map((spot) => (
-                <label
-                  key={spot.id}
-                  className="flex min-h-11 items-center gap-2 rounded-xl border border-[#111827]/30 bg-white px-3 text-xs font-bold text-[#111827]"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedSpots.includes(spot.name)}
-                    onChange={() => toggleSpot(spot.name)}
-                    className="h-5 w-5 shrink-0 accent-[#15803D]"
-                  />
-                  <span>{spot.name}</span>
-                </label>
-              ))}
+              {activeSpots.map((spot) => {
+                const checked = selectedSpots.includes(spot.name);
+                return (
+                  <label
+                    key={spot.id}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-3 text-xs font-bold text-[#111827] transition-colors ${
+                      checked
+                        ? "border-[#15803D] bg-[#F0FDF4]"
+                        : "border-[#111827]/30 bg-white hover:border-[#111827]"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleSpot(spot.name)}
+                      className="h-5 w-5 shrink-0 accent-[#15803D]"
+                    />
+                    <span>{spot.name}</span>
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
