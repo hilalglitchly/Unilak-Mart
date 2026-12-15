@@ -1,20 +1,26 @@
 "use client";
 
 import {
+  AlertCircle,
   BadgeCheck,
   Bookmark,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Flag,
   Link2,
   Store,
   X,
+  ZoomIn,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ModalDialog, ProductIllustration, WhatsAppIcon } from "@/components/CartoonVisuals";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import {
+  CATEGORIES,
+  EN_CATEGORY_LABELS,
   EN_CONDITION_LABELS,
   buildSellerSlug,
   formatRupiah,
@@ -41,6 +47,7 @@ export function ListingDetailClient({ id }: { id: string }) {
 
   const product = products.find((p) => p.id === id);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [selectedSpot, setSelectedSpot] = useState(
@@ -55,6 +62,34 @@ export function ListingDetailClient({ id }: { id: string }) {
   const [reportReason, setReportReason] = useState("");
   const [reportError, setReportError] = useState("");
   const [reportSent, setReportSent] = useState(false);
+
+  const uploadedPhotos = (product?.uploadedImages ?? []).slice(0, 5);
+  const hasRealPhotos = uploadedPhotos.length > 0;
+
+  useEffect(() => {
+    if (!lightboxOpen || uploadedPhotos.length <= 1) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setActiveSlide((prev) => (prev + 1) % uploadedPhotos.length);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setActiveSlide((prev) => (prev - 1 + uploadedPhotos.length) % uploadedPhotos.length);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxOpen, uploadedPhotos.length]);
+
+  const applyQuickTime = (offsetDays: number, hourText: string) => {
+    const base = new Date();
+    base.setDate(base.getDate() + offsetDays);
+    const yyyy = base.getFullYear();
+    const mm = String(base.getMonth() + 1).padStart(2, "0");
+    const dd = String(base.getDate()).padStart(2, "0");
+    setProposedTime(`${yyyy}-${mm}-${dd}T${hourText}`);
+    setOrderError("");
+  };
 
   if (!product || product.hidden) {
     return (
@@ -81,12 +116,16 @@ export function ListingDetailClient({ id }: { id: string }) {
 
   const isSaved = savedIds.includes(product.id);
   const isSoldOut = !product.alwaysAvailable && product.stock <= 0;
-  const totalSlots =
-    product.uploadedImages && product.uploadedImages.length > 0
-      ? product.uploadedImages.slice(0, 5)
-      : isEn
-        ? ["Main Slide (Illustration)", "Condition Detail", "COD Spot Area"]
-        : ["Slide Utama (Ilustrasi)", "Detail Kondisi", "Area Spot COD"];
+  const safeSlideIndex = Math.min(activeSlide, Math.max(0, (hasRealPhotos ? uploadedPhotos.length : 3) - 1));
+  const categoryObj = CATEGORIES.find((c) => c.id === product.category);
+  const categoryLabel = isEn
+    ? EN_CATEGORY_LABELS[product.category] ?? product.category
+    : categoryObj?.label ?? product.category;
+  const totalSlots = hasRealPhotos
+    ? uploadedPhotos
+    : isEn
+      ? ["Main Slide (Illustration)", "Condition Detail", "COD Spot Area"]
+      : ["Slide Utama (Ilustrasi)", "Detail Kondisi", "Area Spot COD"];
 
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,24 +190,45 @@ export function ListingDetailClient({ id }: { id: string }) {
       className="mx-auto max-w-[1200px] space-y-6 px-4 py-6 sm:px-6 lg:px-10"
     >
       <nav aria-label="Breadcrumb" className="text-xs font-bold text-[#334155]">
-        <Link href="/" className="inline-flex min-h-11 items-center underline">
-          {isEn ? "Home" : "Beranda"}
-        </Link>{" "}
-        / <span>{isEn ? "Listing Detail" : "Detail Listing"}</span>
+        <ol className="flex flex-nowrap items-center gap-1.5 overflow-hidden">
+          <li className="shrink-0">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[#15803D]"
+            >
+              {isEn ? "Home" : "Beranda"}
+            </Link>
+          </li>
+          <li aria-hidden="true" className="shrink-0 text-[#475569]">/</li>
+          <li className="shrink-0">
+            <Link
+              href={`/?kat=${product.category}#katalog`}
+              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[#15803D]"
+            >
+              {categoryLabel}
+            </Link>
+          </li>
+          <li aria-hidden="true" className="shrink-0 text-[#475569]">/</li>
+          <li aria-current="page" className="min-w-0 truncate text-[#111827]">
+            {product.title}
+          </li>
+        </ol>
       </nav>
 
-      <div className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-12">
-        {/* Galeri Foto (Maks. 5 Slot dengan dimensi tetap 0 CLS) */}
+      <div className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start">
+        {/* 1. Galeri Foto (DOM & Mobile pertama; Desktop kolom kiri atas) */}
         <section
-          className="space-y-4 lg:col-span-6"
+          className="space-y-3 lg:col-span-6 lg:col-start-1 lg:row-start-1"
           aria-label={isEn ? "Listing photo gallery" : "Galeri foto listing"}
         >
           <div
-            className={`relative flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-[#111827] p-4 sm:p-6 ${product.cardBg}`}
+            className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-[#111827] ${
+              hasRealPhotos ? "bg-[#F8FAFC] p-0" : `p-4 sm:p-6 ${product.cardBg}`
+            }`}
           >
             {(product.isUmkm || product.price === 0 || isSoldOut) && (
               <span
-                className={`absolute top-4 left-4 rounded-md border border-[#111827] px-2.5 py-1 text-xs font-extrabold ${
+                className={`pointer-events-none absolute top-3.5 left-3.5 z-10 rounded-md border border-[#111827] px-2.5 py-1 text-xs font-extrabold shadow-sm ${
                   isSoldOut
                     ? "bg-[#FEF2F2] text-[#991B1B]"
                     : product.badgeTone === "green"
@@ -186,21 +246,38 @@ export function ListingDetailClient({ id }: { id: string }) {
               </span>
             )}
 
-            {product.uploadedImages && product.uploadedImages[activeSlide] ? (
-              <Image
-                unoptimized={!isOptimizableImageUrl(product.uploadedImages[activeSlide])}
-                priority={activeSlide === 0}
-                src={product.uploadedImages[activeSlide]}
-                alt={
+            {hasRealPhotos && uploadedPhotos[safeSlideIndex] ? (
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={
                   isEn
-                    ? `${product.title} view ${activeSlide + 1}`
-                    : `${product.title} tampilan ${activeSlide + 1}`
+                    ? `Zoom photo ${safeSlideIndex + 1} of ${uploadedPhotos.length}`
+                    : `Perbesar foto ${safeSlideIndex + 1} dari ${uploadedPhotos.length}`
                 }
-                width={540}
-                height={405}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="h-full w-full rounded-xl object-contain"
-              />
+                className="group relative flex h-full w-full items-center justify-center bg-[#F8FAFC]"
+              >
+                <Image
+                  unoptimized={!isOptimizableImageUrl(uploadedPhotos[safeSlideIndex])}
+                  priority={safeSlideIndex === 0}
+                  src={uploadedPhotos[safeSlideIndex]}
+                  alt={
+                    isEn
+                      ? `${product.title} view ${safeSlideIndex + 1}`
+                      : `${product.title} tampilan ${safeSlideIndex + 1}`
+                  }
+                  width={720}
+                  height={540}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-3 bottom-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#111827] bg-white/95 text-[#111827] shadow-sm transition-colors group-hover:bg-[#F0FDF4]"
+                >
+                  <ZoomIn className="h-4.5 w-4.5" />
+                </span>
+              </button>
             ) : (
               <div className="flex flex-col items-center gap-3 text-center">
                 <ProductIllustration
@@ -208,10 +285,10 @@ export function ListingDetailClient({ id }: { id: string }) {
                   className="h-44 w-60"
                 />
                 <span className="rounded-lg border border-[#111827]/40 bg-white px-3 py-1 text-xs font-bold text-[#111827]">
-                  Slide {activeSlide + 1}/{totalSlots.length} •{" "}
-                  {typeof totalSlots[activeSlide] === "string" &&
-                  !totalSlots[activeSlide].startsWith("data:")
-                    ? totalSlots[activeSlide]
+                  Slide {safeSlideIndex + 1}/{totalSlots.length} •{" "}
+                  {typeof totalSlots[safeSlideIndex] === "string" &&
+                  !totalSlots[safeSlideIndex].startsWith("data:")
+                    ? totalSlots[safeSlideIndex]
                     : isEn
                       ? "Compressed Photo"
                       : "Foto Terkompresi"}
@@ -222,93 +299,51 @@ export function ListingDetailClient({ id }: { id: string }) {
 
           {totalSlots.length > 1 && (
             <div className="flex flex-wrap gap-2">
-              {totalSlots.map((_, idx) => (
-                <button
-                  key={`slot-${idx}`}
-                  type="button"
-                  onClick={() => setActiveSlide(idx)}
-                  aria-pressed={activeSlide === idx}
-                  className={`min-h-11 rounded-xl border-2 border-[#111827] px-3.5 text-xs font-bold ${
-                    activeSlide === idx
-                      ? "bg-[#15803D] text-white"
-                      : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
-                  }`}
-                >
-                  {isEn ? `Photo ${idx + 1}` : `Foto ${idx + 1}`}
-                </button>
-              ))}
+              {hasRealPhotos
+                ? uploadedPhotos.map((imgUrl, idx) => (
+                    <button
+                      key={`thumb-${idx}`}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-pressed={safeSlideIndex === idx}
+                      aria-label={isEn ? `Show photo ${idx + 1}` : `Tampilkan foto ${idx + 1}`}
+                      className={`overflow-hidden rounded-xl border-2 transition-all ${
+                        safeSlideIndex === idx
+                          ? "border-[#15803D] ring-2 ring-[#15803D]/30"
+                          : "border-[#111827]/40 opacity-80 hover:border-[#111827] hover:opacity-100"
+                      }`}
+                    >
+                      <Image
+                        unoptimized={!isOptimizableImageUrl(imgUrl)}
+                        src={imgUrl}
+                        alt=""
+                        width={72}
+                        height={54}
+                        className="h-12 w-16 object-cover"
+                      />
+                    </button>
+                  ))
+                : totalSlots.map((_, idx) => (
+                    <button
+                      key={`slot-${idx}`}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-pressed={safeSlideIndex === idx}
+                      className={`min-h-11 rounded-xl border-2 border-[#111827] px-3.5 text-xs font-bold ${
+                        safeSlideIndex === idx
+                          ? "bg-[#15803D] text-white"
+                          : "bg-white text-[#111827] hover:bg-[#F0FDF4]"
+                      }`}
+                    >
+                      {isEn ? `Photo ${idx + 1}` : `Foto ${idx + 1}`}
+                    </button>
+                  ))}
             </div>
           )}
-
-          {/* Profil Publik Penjual + Ulasan */}
-          <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] text-sm font-extrabold text-[#111827]">
-                  {product.sellerName.slice(0, 2).toUpperCase()}
-                </div>
-                <div>
-                  <Link
-                    href={`/penjual/${buildSellerSlug(product.sellerName, product.sellerId)}`}
-                    className="text-sm font-extrabold text-[#111827] underline decoration-2 underline-offset-4 hover:text-[#15803D]"
-                  >
-                    {product.sellerName}
-                  </Link>
-                  <p className="text-xs font-semibold text-[#334155]">
-                    {product.sellerProdi} • {getFacultyFullName(product.faculty)}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {product.sellerVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-[#15803D] bg-[#DCFCE7] px-2.5 py-1 text-xs font-extrabold text-[#14532D]">
-                    <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{isEn ? "KTM Verified" : "KTM Terverifikasi"}</span>
-                  </span>
-                )}
-                <Link
-                  href={`/penjual/${buildSellerSlug(product.sellerName, product.sellerId)}`}
-                  aria-label={isEn ? "View seller storefront" : "Lihat etalase penjual"}
-                  data-tooltip={isEn ? "View storefront" : "Lihat etalase"}
-                  data-tip-align="end"
-                  className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
-                >
-                  <Store className="h-5 w-5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <p className="text-xs font-medium text-[#475569]">
-              {isEn
-                ? "Seller's WhatsApp number is hidden and only unlocked once the seller approves your COD meetup schedule."
-                : "Nomor WhatsApp penjual dirahasiakan dan baru terbuka setelah penjual menyetujui jadwal COD."}
-            </p>
-
-            {product.reviews && product.reviews.length > 0 && (
-              <div className="space-y-2 border-t border-[#111827]/15 pt-3">
-                <h2 className="text-xs font-extrabold text-[#111827]">
-                  {isEn
-                    ? `Buyer Reviews (${product.reviews.length})`
-                    : `Ulasan Pembeli (${product.reviews.length})`}
-                </h2>
-                {product.reviews.map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="rounded-xl border border-[#111827]/20 bg-white p-3 text-xs"
-                  >
-                    <p className="font-extrabold text-[#15803D]">
-                      {rev.rating}/5 • {rev.authorLabel}
-                    </p>
-                    <p className="mt-1 font-medium text-[#111827]">{rev.comment}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </section>
 
-        {/* Info Listing & Form Pesan COD Langsung */}
-        <section className="space-y-4 sm:space-y-5 lg:col-span-6">
+        {/* 2. Info Listing (H1) & Form Pesan COD (DOM kedua agar Mobile & Heading H1->H2 tepat; Desktop kolom kanan) */}
+        <section className="space-y-4 sm:space-y-5 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
           <div className="space-y-3 rounded-2xl border-2 border-[#111827] bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
               <span className="rounded-md border border-[#111827]/40 bg-[#FEF9C3] px-2.5 py-1 text-[#111827]">
@@ -584,6 +619,29 @@ export function ListingDetailClient({ id }: { id: string }) {
                     }}
                     className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#111827] bg-white px-3 text-base font-medium text-[#111827] sm:text-sm"
                   />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => applyQuickTime(0, "15:00")}
+                      className="min-h-11 rounded-xl border border-[#111827]/40 bg-[#F8FAFC] px-3 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                    >
+                      {isEn ? "Today 15:00" : "Hari ini 15.00"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyQuickTime(1, "10:00")}
+                      className="min-h-11 rounded-xl border border-[#111827]/40 bg-[#F8FAFC] px-3 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                    >
+                      {isEn ? "Tomorrow 10:00" : "Besok 10.00"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyQuickTime(1, "13:00")}
+                      className="min-h-11 rounded-xl border border-[#111827]/40 bg-[#F8FAFC] px-3 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                    >
+                      {isEn ? "Tomorrow 13:00" : "Besok 13.00"}
+                    </button>
+                  </div>
                 </div>
 
                 <div>
@@ -610,9 +668,10 @@ export function ListingDetailClient({ id }: { id: string }) {
                 {orderError && (
                   <div
                     role="alert"
-                    className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+                    className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
                   >
-                    {isEn ? "Notice:" : "Perhatian:"} {orderError}
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{orderError}</span>
                   </div>
                 )}
 
@@ -636,6 +695,75 @@ export function ListingDetailClient({ id }: { id: string }) {
               </form>
             )}
           </div>
+        </section>
+
+        {/* 3. Profil Publik Penjual + Ulasan (Desktop di bawah foto; Mobile di bawah form COD) */}
+        <section
+          aria-label={isEn ? "Seller profile and buyer reviews" : "Profil penjual dan ulasan pembeli"}
+          className="space-y-3 rounded-2xl border-2 border-[#111827] bg-[#F8FAFC] p-4 sm:p-5 lg:col-span-6 lg:col-start-1 lg:row-start-2"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#111827] bg-[#FACC15] text-sm font-extrabold text-[#111827]">
+                {product.sellerName.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <Link
+                  href={`/penjual/${buildSellerSlug(product.sellerName, product.sellerId)}`}
+                  className="inline-flex min-h-11 items-center text-sm font-extrabold text-[#111827] underline decoration-2 underline-offset-4 hover:text-[#15803D]"
+                >
+                  {product.sellerName}
+                </Link>
+                <p className="-mt-1.5 text-xs font-semibold text-[#334155]">
+                  {product.sellerProdi} • {getFacultyFullName(product.faculty)}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {product.sellerVerified && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#15803D] bg-[#DCFCE7] px-2.5 py-1 text-xs font-extrabold text-[#14532D]">
+                  <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{isEn ? "KTM Verified" : "KTM Terverifikasi"}</span>
+                </span>
+              )}
+              <Link
+                href={`/penjual/${buildSellerSlug(product.sellerName, product.sellerId)}`}
+                aria-label={isEn ? "View seller storefront" : "Lihat etalase penjual"}
+                data-tooltip={isEn ? "View storefront" : "Lihat etalase"}
+                data-tip-align="end"
+                className="icon-tip inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F0FDF4]"
+              >
+                <Store className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          <p className="text-xs font-medium text-[#475569]">
+            {isEn
+              ? "Seller's WhatsApp number is hidden and only unlocked once the seller approves your COD meetup schedule."
+              : "Nomor WhatsApp penjual dirahasiakan dan baru terbuka setelah penjual menyetujui jadwal COD."}
+          </p>
+
+          {product.reviews && product.reviews.length > 0 && (
+            <div className="space-y-2 border-t border-[#111827]/15 pt-3">
+              <h2 className="text-xs font-extrabold text-[#111827]">
+                {isEn
+                  ? `Buyer Reviews (${product.reviews.length})`
+                  : `Ulasan Pembeli (${product.reviews.length})`}
+              </h2>
+              {product.reviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  className="rounded-xl border border-[#111827]/20 bg-white p-3 text-xs"
+                >
+                  <p className="font-extrabold text-[#15803D]">
+                    {rev.rating}/5 • {rev.authorLabel}
+                  </p>
+                  <p className="mt-1 font-medium text-[#111827]">{rev.comment}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
 
@@ -665,7 +793,7 @@ export function ListingDetailClient({ id }: { id: string }) {
               </h2>
               <Link
                 href={`/?kat=${product.category}#katalog`}
-                className="text-xs font-extrabold text-[#15803D] hover:underline sm:text-sm"
+                className="inline-flex min-h-11 items-center text-xs font-extrabold text-[#15803D] hover:underline sm:text-sm"
               >
                 {isEn ? "View category" : "Lihat kategori ini"}
               </Link>
@@ -786,9 +914,10 @@ export function ListingDetailClient({ id }: { id: string }) {
             {reportError && (
               <div
                 role="alert"
-                className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+                className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
               >
-                {reportError}
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{reportError}</span>
               </div>
             )}
             <div className="flex justify-end gap-2">
@@ -809,6 +938,79 @@ export function ListingDetailClient({ id }: { id: string }) {
           </form>
         )}
       </ModalDialog>
+
+      {/* Lightbox Zoom Foto Listing (native <dialog>) */}
+      {hasRealPhotos && uploadedPhotos[safeSlideIndex] && (
+        <ModalDialog
+          id="dialog-zoom-foto"
+          open={lightboxOpen}
+          onClose={() => setLightboxOpen(false)}
+          titleId="judul-zoom-foto"
+          maxWidthClass="max-w-3xl"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h1 id="judul-zoom-foto" className="truncate text-sm font-extrabold text-[#111827] sm:text-base">
+              {product.title} ({safeSlideIndex + 1}/{uploadedPhotos.length})
+            </h1>
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label={isEn ? "Close photo preview" : "Tutup pratinjau foto"}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-[#F8FAFC] text-[#111827] hover:bg-[#F0FDF4]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="relative mt-3 flex max-h-[72svh] items-center justify-center overflow-hidden rounded-2xl border-2 border-[#111827] bg-[#F8FAFC]">
+            <Image
+              unoptimized={!isOptimizableImageUrl(uploadedPhotos[safeSlideIndex])}
+              src={uploadedPhotos[safeSlideIndex]}
+              alt={
+                isEn
+                  ? `${product.title} zoomed view ${safeSlideIndex + 1}`
+                  : `${product.title} tampilan diperbesar ${safeSlideIndex + 1}`
+              }
+              width={1080}
+              height={810}
+              sizes="(max-width: 768px) 92vw, 760px"
+              className="max-h-[70svh] w-auto object-contain"
+            />
+          </div>
+
+          {uploadedPhotos.length > 1 && (
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveSlide(
+                    (prev) => (prev - 1 + uploadedPhotos.length) % uploadedPhotos.length
+                  )
+                }
+                aria-label={isEn ? "Previous photo" : "Foto sebelumnya"}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-[#111827] bg-white px-3.5 text-xs font-bold text-[#111827] hover:bg-[#F0FDF4]"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <span>{isEn ? "Prev" : "Sebelumnya"}</span>
+              </button>
+              <span className="text-xs font-extrabold text-[#475569]">
+                {safeSlideIndex + 1} / {uploadedPhotos.length}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveSlide((prev) => (prev + 1) % uploadedPhotos.length)
+                }
+                aria-label={isEn ? "Next photo" : "Foto berikutnya"}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-[#111827] bg-white px-3.5 text-xs font-bold text-[#111827] hover:bg-[#F0FDF4]"
+              >
+                <span>{isEn ? "Next" : "Berikutnya"}</span>
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </ModalDialog>
+      )}
     </main>
   );
 }

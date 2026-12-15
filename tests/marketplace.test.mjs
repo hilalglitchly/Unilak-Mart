@@ -398,3 +398,25 @@ test("ConfirmDialog follows native modal dialog semantics and guards logout, ord
     );
   }
 });
+
+test("ListingDetailClient orders H1 before reviews, exposes photo lightbox, and SiteChrome provides fixed back-to-top", () => {
+  const detailSrc = fs.readFileSync(
+    path.join(ROOT, "src/components/ListingDetailClient.tsx"),
+    "utf8"
+  );
+  const h1Index = detailSrc.indexOf("<h1 className=");
+  const reviewsIndex = detailSrc.indexOf("Ulasan Pembeli");
+  assert.ok(h1Index > 0 && reviewsIndex > h1Index, "Listing H1 must precede Buyer Reviews in DOM");
+  assert.match(detailSrc, /id="dialog-zoom-foto"/);
+  assert.match(detailSrc, /applyQuickTime/);
+
+  const chromeSrc = fs.readFileSync(
+    path.join(ROOT, "src/components/SiteChrome.tsx"),
+    "utf8"
+  );
+  assert.match(chromeSrc, /id="btn-floating-top"/);
+  assert.match(chromeSrc, /subscribeBackToTop/);
+
+  const cssSrc = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
+  assert.match(cssSrc, /\.icon-tip:not\(\.absolute\):not\(\.fixed\)/);
+});

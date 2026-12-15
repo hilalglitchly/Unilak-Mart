@@ -781,7 +781,7 @@ html.dark .svg-campus-ground,
 }
 
 /* Custom lightweight CSS tooltip for icon-only buttons (hover + focus-visible, Escape dismissible) */
-.icon-tip:not(.absolute) {
+.icon-tip:not(.absolute):not(.fixed) {
   position: relative;
 }
 

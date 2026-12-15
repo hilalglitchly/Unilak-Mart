@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, SlidersHorizontal, X } from "lucide-react";
+import { AlertCircle, Bookmark, SlidersHorizontal, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -687,16 +687,6 @@ export default function Home() {
                   : `Menampilkan ${filteredProducts.length} barang & jasa mahasiswa${isSupabaseConfigured() ? "" : " (Data pratinjau)"}`}
             </p>
           </div>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-[#111827] bg-white px-3.5 text-xs font-bold text-[#111827] hover:bg-[#F8FAFC]"
-            >
-              {isEn ? "Reset Filter" : "Reset Filter"}
-            </button>
-          )}
         </div>
 
         {/* Baris Pill Kategori Lengket Saat Scroll */}
@@ -730,18 +720,112 @@ export default function Home() {
               })}
             </div>
             {hasActiveFilters && (
-              <div className="mt-1.5 flex items-center justify-between gap-2 text-xs font-bold text-[#14532D]">
-                <span>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#14532D]">
+                <span className="mr-1 text-[#334155]">
                   {isEn
-                    ? `Active filter: showing ${filteredProducts.length} listings`
-                    : `Filter aktif: menampilkan ${filteredProducts.length} listing`}
+                    ? `${filteredProducts.length} results:`
+                    : `${filteredProducts.length} hasil:`}
                 </span>
+                {searchQuery.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label={
+                      isEn
+                        ? `Remove search "${searchQuery.trim()}"`
+                        : `Hapus pencarian "${searchQuery.trim()}"`
+                    }
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#111827]/40 bg-[#F0FDF4] px-2.5 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                  >
+                    <span className="max-w-[140px] truncate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+                {activeCategory !== "semua" && (
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryChange("semua")}
+                    aria-label={isEn ? "Remove category filter" : "Hapus filter kategori"}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#111827]/40 bg-[#F0FDF4] px-2.5 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                  >
+                    <span>
+                      {isEn
+                        ? EN_CATEGORY_LABELS[activeCategory]
+                        : CATEGORIES.find((c) => c.id === activeCategory)?.label ?? activeCategory}
+                    </span>
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+                {selectedFaculty !== "semua" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedFaculty("semua");
+                      setVisibleCount(CATALOG_PAGE_SIZE);
+                    }}
+                    aria-label={isEn ? "Remove faculty filter" : "Hapus filter fakultas"}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#111827]/40 bg-[#F0FDF4] px-2.5 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                  >
+                    <span>{selectedFaculty}</span>
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+                {selectedCondition !== "semua" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCondition("semua");
+                      setVisibleCount(CATALOG_PAGE_SIZE);
+                    }}
+                    aria-label={isEn ? "Remove condition filter" : "Hapus filter kondisi"}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#111827]/40 bg-[#F0FDF4] px-2.5 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                  >
+                    <span>
+                      {isEn ? EN_CONDITION_LABELS[selectedCondition] : selectedCondition}
+                    </span>
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+                {priceFilter !== "semua" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPriceFilter("semua");
+                      setVisibleCount(CATALOG_PAGE_SIZE);
+                    }}
+                    aria-label={isEn ? "Remove price filter" : "Hapus filter harga"}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#111827]/40 bg-[#F0FDF4] px-2.5 text-xs font-bold text-[#111827] hover:bg-[#DCFCE7]"
+                  >
+                    <span>
+                      {priceFilter === "under50"
+                        ? "≤ Rp 50 rb"
+                        : priceFilter === "under200"
+                          ? "≤ Rp 200 rb"
+                          : "> Rp 200 rb"}
+                    </span>
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+                {onlySaved && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOnlySaved(false);
+                      setVisibleCount(CATALOG_PAGE_SIZE);
+                    }}
+                    aria-label={isEn ? "Remove saved filter" : "Hapus filter simpanan"}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#111827]/40 bg-[#FEF9C3] px-2.5 text-xs font-bold text-[#111827] hover:bg-[#FACC15]"
+                  >
+                    <span>{isEn ? "Saved only" : "Disimpan"}</span>
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex min-h-11 items-center rounded-xl border border-[#111827]/40 bg-[#F0FDF4] px-3 text-xs font-extrabold text-[#111827] hover:bg-[#DCFCE7]"
+                  className="ml-auto inline-flex min-h-9 items-center rounded-lg border border-[#111827]/40 bg-white px-2.5 text-xs font-extrabold text-[#991B1B] hover:bg-[#FEF2F2]"
                 >
-                  Reset
+                  {isEn ? "Reset all" : "Reset"}
                 </button>
               </div>
             )}
@@ -1473,8 +1557,8 @@ export default function Home() {
                 onChange={(e) => setOrderNote(e.target.value)}
                 placeholder={
                   isEn
-                    ? "Example: Wearing a green campus jacket at the front lobby."
-                    : "Contoh: Pakai jaket almamater hijau di depan lobby."
+                    ? "Example: Wearing a yellow Unilak blazer at the front lobby."
+                    : "Contoh: Pakai jaket almamater kuning di depan lobi."
                 }
                 className="mt-1 w-full rounded-xl border-2 border-[#111827] bg-white px-3 py-2 text-base font-medium text-[#111827] placeholder:text-[#475569] sm:text-sm"
               />
@@ -1483,9 +1567,10 @@ export default function Home() {
             {codError && (
               <div
                 role="alert"
-                className="rounded-xl border-2 border-[#111827] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]"
+                className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
               >
-                {isEn ? "Notice:" : "Perhatian:"} {codError}
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{codError}</span>
               </div>
             )}
 

@@ -344,6 +344,16 @@ function getStandaloneModeSnapshot() {
   );
 }
 
+function subscribeBackToTop(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("scroll", onStoreChange, { passive: true });
+  return () => window.removeEventListener("scroll", onStoreChange);
+}
+
+function getBackToTopSnapshot() {
+  return typeof window !== "undefined" && window.scrollY > 520;
+}
+
 export function SiteChrome({ children }: { children: ReactNode }) {
   const router = useRouter();
   const {
@@ -380,6 +390,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     useState<BeforeInstallPromptEvent | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const showBackToTop = useSyncExternalStore(
+    subscribeBackToTop,
+    getBackToTopSnapshot,
+    () => false
+  );
   const headerRef = useRef<HTMLElement>(null);
   const isStandaloneDisplay = useSyncExternalStore(
     subscribeStandaloneMode,
@@ -556,7 +571,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     autoCorrect="off"
                     spellCheck={false}
                     enterKeyHint="search"
-                    className="w-full min-w-0 bg-transparent text-base font-medium text-[#111827] placeholder:text-[#475569] focus:outline-none sm:text-sm"
+                    className="min-h-10 w-full min-w-0 bg-transparent text-base font-medium text-[#111827] placeholder:text-[#475569] focus:outline-none sm:text-sm"
                   />
                   {searchQuery && (
                     <button
@@ -1010,7 +1025,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             <div className="space-y-3 md:col-span-5">
               <Link
                 href="/"
-                className="group inline-flex items-center gap-2.5 rounded-xl"
+                className="group inline-flex min-h-11 items-center gap-2.5 rounded-xl py-0.5 pr-1"
               >
                 <UnilakMartLogo className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105" />
                 <span className="text-base font-extrabold tracking-tight text-[#111827]">
@@ -1402,6 +1417,25 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         busyLabel={isEn ? "Signing out..." : "Keluar..."}
         tone="danger"
       />
+
+      {showBackToTop && (
+        <button
+          id="btn-floating-top"
+          type="button"
+          onClick={() => {
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+          }}
+          aria-label={isEn ? "Back to top" : "Kembali ke atas"}
+          data-tooltip={isEn ? "Back to top" : "Ke atas"}
+          data-tip-align="end"
+          className={`icon-tip fixed right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] shadow-[3px_3px_0px_#111827] hover:bg-[#F0FDF4] active:translate-x-[1px] active:translate-y-[1px] md:right-6 ${
+            toastMessage ? "bottom-36 md:bottom-20" : "bottom-24 md:bottom-6"
+          }`}
+        >
+          <ArrowUp className="h-5 w-5" aria-hidden="true" />
+        </button>
+      )}
 
       {toastMessage && (
         <div

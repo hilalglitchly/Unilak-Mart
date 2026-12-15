@@ -107,12 +107,22 @@ export function SellerStorefrontClient({
     >
       <nav
         aria-label="Breadcrumb"
-        className="text-xs font-semibold text-[#475569]"
+        className="text-xs font-bold text-[#334155]"
       >
-        <Link href="/" className="underline hover:text-[#111827]">
-          {isEn ? "Home" : "Beranda"}
-        </Link>{" "}
-        / <span>{isEn ? "Seller Storefront" : "Etalase Penjual"}</span>
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[#15803D]"
+            >
+              {isEn ? "Home" : "Beranda"}
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-[#475569]">/</li>
+          <li aria-current="page" className="text-[#111827]">
+            {isEn ? "Seller Storefront" : "Etalase Penjual"}
+          </li>
+        </ol>
       </nav>
 
       {/* Kartu Profil Publik Penjual */}
@@ -265,7 +275,7 @@ export function SellerStorefrontClient({
           </h2>
           <Link
             href="/#katalog"
-            className="text-xs font-extrabold text-[#15803D] underline underline-offset-4 hover:text-[#166534]"
+            className="inline-flex min-h-11 items-center text-xs font-extrabold text-[#15803D] underline underline-offset-4 hover:text-[#166534]"
           >
             {isEn ? "Browse all campus listings" : "Lihat semua katalog kampus"}
           </Link>
@@ -288,7 +298,7 @@ export function SellerStorefrontClient({
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border-2 border-[#111827] bg-white shadow-[3px_3px_0px_#111827]"
+                  className="listing-card-shell flex flex-col overflow-hidden rounded-2xl border-2 border-[#111827] bg-white transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#111827]"
                 >
                   <div
                     className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b-2 border-[#111827] ${
@@ -378,7 +388,7 @@ export function SellerStorefrontClient({
                       <h3 className="line-clamp-2 text-xs font-extrabold text-[#111827] sm:text-sm">
                         <Link
                           href={`/listing/${item.id}`}
-                          className="hover:underline"
+                          className="card-link hover:underline"
                         >
                           {item.title}
                         </Link>
@@ -394,9 +404,9 @@ export function SellerStorefrontClient({
 
                     <Link
                       href={`/listing/${item.id}`}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111827] bg-[#15803D] px-3 text-xs font-extrabold text-white hover:bg-[#166534]"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-[#111827] bg-[#15803D] px-3 text-xs font-extrabold text-white hover:bg-[#166534]"
                     >
-                      {isEn ? "View & Order COD" : "Lihat & Pesan COD"}
+                      {isEn ? "Order COD" : "Pesan COD"}
                     </Link>
                   </div>
                 </article>
