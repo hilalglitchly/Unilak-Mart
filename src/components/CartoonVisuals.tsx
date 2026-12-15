@@ -273,6 +273,8 @@ export function ModalDialog({
   open,
   onClose,
   titleId,
+  describedById,
+  preventDismiss = false,
   children,
   maxWidthClass = "max-w-md",
   variant = "modal",
@@ -281,6 +283,8 @@ export function ModalDialog({
   open: boolean;
   onClose: () => void;
   titleId: string;
+  describedById?: string;
+  preventDismiss?: boolean;
   children: ReactNode;
   maxWidthClass?: string;
   variant?: "modal" | "drawer";
@@ -307,12 +311,21 @@ export function ModalDialog({
       dialog.returnValue = "";
       onClose();
     };
+    const handleCancel = (e: Event) => {
+      if (preventDismiss) {
+        e.preventDefault();
+      }
+    };
     dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", handleCancel);
 
     // Fallback light-dismiss hanya bila browser belum mendukung dialog[closedby] (seperti Safari)
     const supportsClosedBy = "closedBy" in HTMLDialogElement.prototype;
     if (supportsClosedBy) {
-      return () => dialog.removeEventListener("close", handleClose);
+      return () => {
+        dialog.removeEventListener("close", handleClose);
+        dialog.removeEventListener("cancel", handleCancel);
+      };
     }
 
     let pressedOutside = false;
@@ -326,10 +339,10 @@ export function ModalDialog({
       );
     };
     const onPointerDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
+      pressedOutside = !preventDismiss && isOutside(e);
     };
     const onPointerUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) {
+      if (!preventDismiss && pressedOutside && isOutside(e)) {
         dialog.close();
       }
       pressedOutside = false;
@@ -340,10 +353,11 @@ export function ModalDialog({
 
     return () => {
       dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", handleCancel);
       dialog.removeEventListener("pointerdown", onPointerDown);
       dialog.removeEventListener("pointerup", onPointerUp);
     };
-  }, [onClose]);
+  }, [onClose, preventDismiss]);
 
   const dialogClass =
     variant === "drawer"
@@ -355,7 +369,8 @@ export function ModalDialog({
       id={id}
       ref={ref}
       aria-labelledby={titleId}
-      {...({ closedby: "any" } as Record<string, string>)}
+      aria-describedby={describedById}
+      {...({ closedby: preventDismiss ? "none" : "any" } as Record<string, string>)}
       className={dialogClass}
     >
       {children}

@@ -19,6 +19,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 
@@ -378,6 +379,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const [installPromptEvent, setInstallPromptEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const isStandaloneDisplay = useSyncExternalStore(
     subscribeStandaloneMode,
@@ -444,6 +446,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       router.refresh();
     } finally {
       setSigningOut(false);
+      setConfirmLogoutOpen(false);
     }
   };
 
@@ -745,7 +748,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     id="btn-navbar-logout"
                     type="button"
                     disabled={signingOut}
-                    onClick={() => void handleHeaderSignOut()}
+                    onClick={() => setConfirmLogoutOpen(true)}
                     aria-label={isEn ? "Log out of your account" : "Keluar dari akun"}
                     data-tooltip={isEn ? "Log Out" : "Keluar"}
                     data-tip-pos="bottom"
@@ -843,7 +846,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       disabled={signingOut}
-                      onClick={() => void handleHeaderSignOut()}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setConfirmLogoutOpen(true);
+                      }}
                       aria-label={isEn ? "Log out of your account" : "Keluar dari akun"}
                       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#991B1B] hover:bg-[#FEF2F2] disabled:opacity-60"
                     >
@@ -1377,6 +1383,25 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </button>
         </div>
       </ModalDialog>
+
+      <ConfirmDialog
+        id="dialog-konfirmasi-keluar"
+        open={confirmLogoutOpen}
+        onClose={() => setConfirmLogoutOpen(false)}
+        onConfirm={handleHeaderSignOut}
+        busy={signingOut}
+        title={isEn ? "Sign out of UnilakMart?" : "Keluar dari UnilakMart?"}
+        description={
+          isEn
+            ? "You will need to sign in again with your NIM or email to post listings, manage COD orders, or view your profile."
+            : "Anda perlu masuk kembali memakai NIM atau email untuk memasang listing, mengelola pesanan COD, atau membuka profil."
+        }
+        detail={`${profile.name} (${profile.email})`}
+        confirmLabel={isEn ? "Yes, Sign Out" : "Ya, Keluar"}
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        busyLabel={isEn ? "Signing out..." : "Keluar..."}
+        tone="danger"
+      />
 
       {toastMessage && (
         <div

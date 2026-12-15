@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, Flag, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ModalDialog, WhatsAppIcon } from "@/components/CartoonVisuals";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
@@ -65,6 +66,11 @@ export default function PesananPage() {
   const [reviewTarget, setReviewTarget] = useState<OrderItem | null>(null);
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
+  const [confirmAction, setConfirmAction] = useState<{
+    kind: "handover" | "complete" | "report";
+    order: OrderItem;
+  } | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
   const visibleOrders = authUserId
     ? orders.filter((o) =>
@@ -568,9 +574,7 @@ export default function PesananPage() {
                   {roleView === "penjual" && order.status === "Dijadwalkan" && (
                     <button
                       type="button"
-                      onClick={() =>
-                        void runOrderTransition(order.id, "Sudah Diserahkan")
-                      }
+                      onClick={() => setConfirmAction({ kind: "handover", order })}
                       className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#FACC15] px-4 py-2 text-xs font-extrabold text-[#111827]"
                     >
                       {isEn ? "Mark Handed Over" : "Tandai Sudah Diserahkan"}
@@ -582,7 +586,7 @@ export default function PesananPage() {
                       order.status === "Sudah Diserahkan") && (
                       <button
                         type="button"
-                        onClick={() => void runOrderTransition(order.id, "Selesai")}
+                        onClick={() => setConfirmAction({ kind: "complete", order })}
                         className="inline-flex min-h-11 items-center rounded-full border-2 border-[#111827] bg-[#15803D] px-4 py-2 text-xs font-bold text-white"
                       >
                         {isEn ? "Confirm Item Received" : "Konfirmasi Barang Diterima"}
@@ -621,27 +625,7 @@ export default function PesananPage() {
 
                   <button
                     type="button"
-                    onClick={async () => {
-                      const res = await submitReport({
-                        targetType: "Pesanan",
-                        targetId: order.id,
-                        targetTitle: `${order.code} - ${order.productTitle}`,
-                        reason:
-                          "Laporan kendala COD / no-show dari halaman Pesanan.",
-                      });
-                      if (!res.ok) {
-                        setActionError(
-                          res.error ??
-                            (isEn ? "Failed to submit report." : "Gagal mengirim laporan.")
-                        );
-                      } else {
-                        setActionNotice(
-                          isEn
-                            ? `Issue report for ${order.code} sent to Administrator.`
-                            : `Laporan kendala untuk ${order.code} dikirim ke Administrator.`
-                        );
-                      }
-                    }}
+                    onClick={() => setConfirmAction({ kind: "report", order })}
                     aria-label={isEn ? `Report issue for ${order.code}` : `Laporkan kendala ${order.code}`}
                     data-tooltip={isEn ? "Report Issue" : "Laporkan Kendala"}
                     data-tip-align="end"
@@ -821,6 +805,98 @@ export default function PesananPage() {
           </div>
         </form>
       </ModalDialog>
+
+      <ConfirmDialog
+        id="dialog-konfirmasi-pesanan"
+        open={Boolean(confirmAction)}
+        onClose={() => setConfirmAction(null)}
+        busy={confirmBusy}
+        tone={confirmAction?.kind === "report" ? "danger" : "primary"}
+        title={
+          confirmAction?.kind === "complete"
+            ? isEn
+              ? "Confirm item received?"
+              : "Konfirmasi barang sudah diterima?"
+            : confirmAction?.kind === "handover"
+              ? isEn
+                ? "Mark item as handed over?"
+                : "Tandai barang sudah diserahkan?"
+              : isEn
+                ? "Report a COD issue?"
+                : "Kirim laporan kendala COD?"
+        }
+        description={
+          confirmAction?.kind === "complete"
+            ? isEn
+              ? "Make sure you have inspected the item in person and completed cash payment. Once completed, this status cannot be undone."
+              : "Pastikan barang sudah Anda cek langsung dan pembayaran tunai COD selesai. Status selesai tidak dapat dibatalkan kembali."
+            : confirmAction?.kind === "handover"
+              ? isEn
+                ? "Confirm that you have met the buyer and handed over the item at the agreed campus COD spot."
+                : "Pastikan Anda sudah bertemu pembeli dan menyerahkan barang di titik COD kampus yang disepakati."
+              : isEn
+                ? "This will send a COD / no-show issue report for this order to the campus Administrator."
+                : "Laporan kendala COD atau no-show untuk pesanan ini akan diteruskan ke Administrator kampus untuk ditinjau."
+        }
+        detail={
+          confirmAction
+            ? `${confirmAction.order.code} • ${confirmAction.order.productTitle} (${formatRupiah(
+                confirmAction.order.unitPrice * confirmAction.order.quantity,
+                locale
+              )})`
+            : undefined
+        }
+        confirmLabel={
+          confirmAction?.kind === "complete"
+            ? isEn
+              ? "Yes, Item Received"
+              : "Ya, Sudah Diterima"
+            : confirmAction?.kind === "handover"
+              ? isEn
+                ? "Yes, Handed Over"
+                : "Ya, Sudah Diserahkan"
+              : isEn
+                ? "Yes, Send Report"
+                : "Ya, Kirim Laporan"
+        }
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        busyLabel={isEn ? "Processing..." : "Memproses..."}
+        onConfirm={async () => {
+          if (!confirmAction || confirmBusy) return;
+          setConfirmBusy(true);
+          try {
+            if (confirmAction.kind === "complete") {
+              await runOrderTransition(confirmAction.order.id, "Selesai");
+            } else if (confirmAction.kind === "handover") {
+              await runOrderTransition(confirmAction.order.id, "Sudah Diserahkan");
+            } else {
+              const order = confirmAction.order;
+              const res = await submitReport({
+                targetType: "Pesanan",
+                targetId: order.id,
+                targetTitle: `${order.code} - ${order.productTitle}`,
+                reason: "Laporan kendala COD / no-show dari halaman Pesanan.",
+              });
+              if (!res.ok) {
+                setActionError(
+                  res.error ??
+                    (isEn ? "Failed to submit report." : "Gagal mengirim laporan.")
+                );
+              } else {
+                setActionError("");
+                setActionNotice(
+                  isEn
+                    ? `Issue report for ${order.code} sent to Administrator.`
+                    : `Laporan kendala untuk ${order.code} dikirim ke Administrator.`
+                );
+              }
+            }
+          } finally {
+            setConfirmBusy(false);
+            setConfirmAction(null);
+          }
+        }}
+      />
     </main>
   );
 }

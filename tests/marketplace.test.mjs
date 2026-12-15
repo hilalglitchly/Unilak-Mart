@@ -369,3 +369,32 @@ test("FilePickerField is the sole file input component with accessible focus sty
   assert.match(cssSource, /\.file-picker-shell:has\(input:focus-visible\)/);
   assert.match(cssSource, /html\.dark[\s\S]*\.file-picker-shell:has\(input:focus-visible\)/);
 });
+
+test("ConfirmDialog follows native modal dialog semantics and guards logout, order, and admin actions", () => {
+  const confirmSource = fs.readFileSync(
+    path.join(ROOT, "src/components/ConfirmDialog.tsx"),
+    "utf8"
+  );
+  assert.match(confirmSource, /<ModalDialog/);
+  assert.match(confirmSource, /describedById=/);
+  assert.match(confirmSource, /preventDismiss=\{busy\}/);
+  assert.match(confirmSource, /<h1[\s\S]*id=\{titleId\}/);
+  assert.match(confirmSource, /cancelBtnRef\.current\?\.focus\(\)/);
+  assert.doesNotMatch(confirmSource, /role="dialog"|aria-modal/);
+
+  for (const relPath of [
+    "src/components/SiteChrome.tsx",
+    "src/components/AuthSplitShell.tsx",
+    "src/app/profil/page.tsx",
+    "src/app/pesanan/page.tsx",
+    "src/app/admin/page.tsx",
+  ]) {
+    const src = fs.readFileSync(path.join(ROOT, relPath), "utf8");
+    assert.match(src, /<ConfirmDialog/, `${relPath} should render ConfirmDialog`);
+    assert.doesNotMatch(
+      src,
+      /onClick=\{\(\) => void signOutAccount\(\)\}/,
+      `${relPath} must not call signOutAccount directly without confirmation`
+    );
+  }
+});

@@ -2,7 +2,8 @@
 
 import { LogOut, Shield } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { UnilakMartLogo } from "@/components/UnilakMartLogo";
 import { EN_KTM_STATUS_LABELS, getDisplayLabel } from "@/lib/preview-data";
@@ -237,6 +238,19 @@ export function AuthSplitShell({
   const { authUserId, profile, signOutAccount, locale } = useMarketplace();
   const isEn = locale === "en";
   const isAdmin = Boolean(authUserId) && profile.systemRole === "admin";
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleConfirmSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOutAccount();
+    } finally {
+      setSigningOut(false);
+      setConfirmLogoutOpen(false);
+    }
+  };
 
   const panelTagline =
     variant === "daftar"
@@ -291,7 +305,8 @@ export function AuthSplitShell({
             )}
             <button
               type="button"
-              onClick={() => void signOutAccount()}
+              disabled={signingOut}
+              onClick={() => setConfirmLogoutOpen(true)}
               aria-label={isEn ? "Sign out" : "Keluar akun"}
               data-tooltip={isEn ? "Sign Out" : "Keluar"}
               data-tip-align="end"
@@ -370,6 +385,25 @@ export function AuthSplitShell({
           </div>
         </div>
       </section>
+
+      <ConfirmDialog
+        id="dialog-konfirmasi-keluar-auth"
+        open={confirmLogoutOpen}
+        onClose={() => setConfirmLogoutOpen(false)}
+        onConfirm={handleConfirmSignOut}
+        busy={signingOut}
+        title={isEn ? "Sign out of UnilakMart?" : "Keluar dari UnilakMart?"}
+        description={
+          isEn
+            ? "Your active campus session will be ended on this device."
+            : "Sesi akun kampus aktif Anda akan diakhiri di perangkat ini."
+        }
+        detail={`${profile.name} (${profile.email})`}
+        confirmLabel={isEn ? "Yes, Sign Out" : "Ya, Keluar"}
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        busyLabel={isEn ? "Signing out..." : "Keluar..."}
+        tone="danger"
+      />
     </main>
   );
 }

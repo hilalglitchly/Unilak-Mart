@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FilePickerField } from "@/components/FilePickerField";
 import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
@@ -667,6 +668,8 @@ export default function ProfilPage() {
 
   const [listingMessage, setListingMessage] = useState("");
   const [listingError, setListingError] = useState("");
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
   const [stockDrafts, setStockDrafts] = useState<Record<string, string>>({});
 
@@ -958,7 +961,8 @@ export default function ProfilPage() {
           {authUserId ? (
             <button
               type="button"
-              onClick={() => void signOutAccount()}
+              disabled={signingOut}
+              onClick={() => setConfirmLogoutOpen(true)}
               aria-label={isEn ? "Sign out" : "Keluar akun"}
               data-tooltip={isEn ? "Sign Out" : "Keluar"}
               data-tip-align="end"
@@ -2013,6 +2017,34 @@ export default function ProfilPage() {
           </div>
         )}
       </ModalDialog>
+
+      <ConfirmDialog
+        id="dialog-konfirmasi-keluar-profil"
+        open={confirmLogoutOpen}
+        onClose={() => setConfirmLogoutOpen(false)}
+        onConfirm={async () => {
+          if (signingOut) return;
+          setSigningOut(true);
+          try {
+            await signOutAccount();
+          } finally {
+            setSigningOut(false);
+            setConfirmLogoutOpen(false);
+          }
+        }}
+        busy={signingOut}
+        title={isEn ? "Sign out of UnilakMart?" : "Keluar dari UnilakMart?"}
+        description={
+          isEn
+            ? "You will need to sign in again with your NIM or email to access your profile, listings, and COD orders."
+            : "Anda perlu masuk kembali memakai NIM atau email untuk membuka profil, listing, dan pesanan COD."
+        }
+        detail={`${profile.name} (${profile.email})`}
+        confirmLabel={isEn ? "Yes, Sign Out" : "Ya, Keluar"}
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        busyLabel={isEn ? "Signing out..." : "Keluar..."}
+        tone="danger"
+      />
     </main>
   );
 }

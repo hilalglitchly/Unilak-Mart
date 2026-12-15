@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { getAdminKtmSignedUrlAction } from "@/app/admin/actions";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
@@ -57,6 +58,19 @@ export default function AdminPage() {
   const [spotLocation, setSpotLocation] = useState("");
   const [spotHours, setSpotHours] = useState("08.00 - 17.00 WIB");
   const [maintLoading, setMaintLoading] = useState(false);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    | { kind: "reject-ktm"; itemId: string; nim: string; name: string; reason: string }
+    | { kind: "hide-listing"; reportId: string; targetTitle: string }
+    | {
+        kind: "toggle-suspend";
+        userId: string;
+        name: string;
+        nim: string;
+        currentlySuspended: boolean;
+      }
+    | null
+  >(null);
 
   const supabaseConfigured = isSupabaseConfigured();
   const isAdminAccount = Boolean(authUserId) && profile.systemRole === "admin";
@@ -441,24 +455,17 @@ export default function AdminPage() {
                               />
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  setAdminError("");
+                                onClick={() => {
                                   const reason =
                                     rejectReasons[item.id]?.trim() ||
                                     "Foto KTM buram atau NIM tidak terbaca jelas.";
-                                  const res = await rejectKtm(item.id, reason);
-                                  if (!res.ok) {
-                                    setAdminError(
-                                      res.error ??
-                                        (isEn ? "Failed to reject KTM." : "Gagal menolak KTM.")
-                                    );
-                                    return;
-                                  }
-                                  setAdminNotice(
-                                    isEn
-                                      ? `KTM ${item.nim} rejected with logged reason.`
-                                      : `KTM ${item.nim} ditolak dengan alasan tercatat.`
-                                  );
+                                  setConfirmAction({
+                                    kind: "reject-ktm",
+                                    itemId: item.id,
+                                    nim: item.nim,
+                                    name: item.name,
+                                    reason,
+                                  });
                                 }}
                                 className="inline-flex min-h-11 items-center rounded-xl border border-[#991B1B] bg-white px-4 py-1.5 text-xs font-bold text-[#991B1B] hover:bg-[#FEF2F2]"
                               >
@@ -520,27 +527,13 @@ export default function AdminPage() {
                                 {rep.targetType === "Listing" && (
                                   <button
                                     type="button"
-                                    onClick={async () => {
-                                      setAdminError("");
-                                      const res = await resolveReport(
-                                        rep.id,
-                                        "hide"
-                                      );
-                                      if (!res.ok) {
-                                        setAdminError(
-                                          res.error ??
-                                            (isEn
-                                              ? "Failed to hide listing."
-                                              : "Gagal menyembunyikan listing.")
-                                        );
-                                        return;
-                                      }
-                                      setAdminNotice(
-                                        isEn
-                                          ? `Listing "${rep.targetTitle}" hidden from public catalog.`
-                                          : `Listing "${rep.targetTitle}" disembunyikan dari katalog publik.`
-                                      );
-                                    }}
+                                    onClick={() =>
+                                      setConfirmAction({
+                                        kind: "hide-listing",
+                                        reportId: rep.id,
+                                        targetTitle: rep.targetTitle,
+                                      })
+                                    }
                                     className="min-h-11 rounded-full border-2 border-[#111827] bg-[#991B1B] px-3.5 text-xs font-bold text-white"
                                   >
                                     {isEn ? "Hide Listing" : "Sembunyikan Listing"}
@@ -859,29 +852,15 @@ export default function AdminPage() {
                         <button
                           type="button"
                           disabled={u.systemRole === "admin"}
-                          onClick={async () => {
-                            setAdminError("");
-                            setAdminNotice("");
-                            const res = await toggleUserSuspended(u.id);
-                            if (!res.ok) {
-                              setAdminError(
-                                res.error ??
-                                  (isEn
-                                    ? "Failed to update suspension status."
-                                    : "Gagal mengubah status penangguhan.")
-                              );
-                              return;
-                            }
-                            setAdminNotice(
-                              u.isSuspended
-                                ? isEn
-                                  ? `Account ${u.name} reactivated.`
-                                  : `Akun ${u.name} diaktifkan kembali.`
-                                : isEn
-                                  ? `Account ${u.name} temporarily suspended.`
-                                  : `Akun ${u.name} ditangguhkan sementara.`
-                            );
-                          }}
+                          onClick={() =>
+                            setConfirmAction({
+                              kind: "toggle-suspend",
+                              userId: u.id,
+                              name: u.name,
+                              nim: u.nim,
+                              currentlySuspended: u.isSuspended,
+                            })
+                          }
                           className={`min-h-11 rounded-xl border-2 px-3.5 text-xs font-bold disabled:opacity-40 ${
                             u.isSuspended
                               ? "border-[#15803D] bg-[#15803D] text-white"
@@ -905,6 +884,142 @@ export default function AdminPage() {
           )}
         </>
       )}
+
+      <ConfirmDialog
+        id="dialog-konfirmasi-admin"
+        open={Boolean(confirmAction)}
+        onClose={() => setConfirmAction(null)}
+        busy={confirmBusy}
+        tone={
+          confirmAction?.kind === "toggle-suspend" && confirmAction.currentlySuspended
+            ? "primary"
+            : "danger"
+        }
+        title={
+          confirmAction?.kind === "reject-ktm"
+            ? isEn
+              ? `Reject KTM ${confirmAction.nim}?`
+              : `Tolak verifikasi KTM ${confirmAction.nim}?`
+            : confirmAction?.kind === "hide-listing"
+              ? isEn
+                ? "Hide reported listing?"
+                : "Sembunyikan listing terlapor?"
+              : confirmAction?.kind === "toggle-suspend" && confirmAction.currentlySuspended
+                ? isEn
+                  ? `Reactivate ${confirmAction.name}?`
+                  : `Aktifkan kembali akun ${confirmAction.name}?`
+                : isEn
+                  ? `Suspend ${confirmAction?.name ?? "account"}?`
+                  : `Tangguhkan akun ${confirmAction?.name ?? ""}?`
+        }
+        description={
+          confirmAction?.kind === "reject-ktm"
+            ? isEn
+              ? "The student will receive the rejection reason below and must re-upload a clearer KTM photo."
+              : "Mahasiswa akan menerima alasan penolakan di bawah ini dan harus mengunggah ulang foto KTM yang jelas."
+            : confirmAction?.kind === "hide-listing"
+              ? isEn
+                ? "This listing will be removed from the public catalog immediately and the report marked resolved."
+                : "Listing ini akan segera disembunyikan dari katalog publik dan laporan ditandai selesai."
+              : confirmAction?.kind === "toggle-suspend" && confirmAction.currentlySuspended
+                ? isEn
+                  ? "This account will be able to sign in and transact on UnilakMart again."
+                  : "Akun ini akan dapat masuk dan bertransaksi kembali di UnilakMart."
+                : isEn
+                  ? "This account will be blocked from signing in and creating new transactions until reactivated."
+                  : "Akun ini akan diblokir dari akses masuk dan transaksi baru hingga diaktifkan kembali."
+        }
+        detail={
+          confirmAction?.kind === "reject-ktm"
+            ? `${confirmAction.name} (NIM ${confirmAction.nim}) • ${confirmAction.reason}`
+            : confirmAction?.kind === "hide-listing"
+              ? confirmAction.targetTitle
+              : confirmAction?.kind === "toggle-suspend"
+                ? `${confirmAction.name} (NIM ${confirmAction.nim})`
+                : undefined
+        }
+        confirmLabel={
+          confirmAction?.kind === "reject-ktm"
+            ? isEn
+              ? "Yes, Reject KTM"
+              : "Ya, Tolak KTM"
+            : confirmAction?.kind === "hide-listing"
+              ? isEn
+                ? "Yes, Hide Listing"
+                : "Ya, Sembunyikan"
+              : confirmAction?.kind === "toggle-suspend" && confirmAction.currentlySuspended
+                ? isEn
+                  ? "Yes, Reactivate"
+                  : "Ya, Aktifkan"
+                : isEn
+                  ? "Yes, Suspend Account"
+                  : "Ya, Tangguhkan"
+        }
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        busyLabel={isEn ? "Processing..." : "Memproses..."}
+        onConfirm={async () => {
+          if (!confirmAction || confirmBusy) return;
+          setConfirmBusy(true);
+          setAdminError("");
+          setAdminNotice("");
+          try {
+            if (confirmAction.kind === "reject-ktm") {
+              const res = await rejectKtm(confirmAction.itemId, confirmAction.reason);
+              if (!res.ok) {
+                setAdminError(
+                  res.error ??
+                    (isEn ? "Failed to reject KTM." : "Gagal menolak KTM.")
+                );
+                return;
+              }
+              setAdminNotice(
+                isEn
+                  ? `KTM ${confirmAction.nim} rejected with logged reason.`
+                  : `KTM ${confirmAction.nim} ditolak dengan alasan tercatat.`
+              );
+            } else if (confirmAction.kind === "hide-listing") {
+              const res = await resolveReport(confirmAction.reportId, "hide");
+              if (!res.ok) {
+                setAdminError(
+                  res.error ??
+                    (isEn
+                      ? "Failed to hide listing."
+                      : "Gagal menyembunyikan listing.")
+                );
+                return;
+              }
+              setAdminNotice(
+                isEn
+                  ? `Listing "${confirmAction.targetTitle}" hidden from public catalog.`
+                  : `Listing "${confirmAction.targetTitle}" disembunyikan dari katalog publik.`
+              );
+            } else {
+              const res = await toggleUserSuspended(confirmAction.userId);
+              if (!res.ok) {
+                setAdminError(
+                  res.error ??
+                    (isEn
+                      ? "Failed to update suspension status."
+                      : "Gagal mengubah status penangguhan.")
+                );
+                return;
+              }
+              setAdminNotice(
+                confirmAction.currentlySuspended
+                  ? isEn
+                    ? `Account ${confirmAction.name} reactivated.`
+                    : `Akun ${confirmAction.name} diaktifkan kembali.`
+                  : isEn
+                    ? `Account ${confirmAction.name} temporarily suspended.`
+                    : `Akun ${confirmAction.name} ditangguhkan sementara.`
+              );
+            }
+          } finally {
+            setConfirmBusy(false);
+            setConfirmAction(null);
+          }
+        }}
+      />
     </main>
   );
 }
