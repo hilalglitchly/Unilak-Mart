@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ModalDialog } from "@/components/CartoonVisuals";
+import { FilePickerField } from "@/components/FilePickerField";
 import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -532,31 +533,36 @@ function ProfilIdentityForm({
         </div>
       </div>
 
-      <div>
-        <label
-          htmlFor="foto-ktm"
-          className="block text-xs font-extrabold text-[#111827]"
-        >
-          {isEn ? "Unilak Student ID (KTM) Photo" : "Foto KTM Unilak"}
-        </label>
-        <input
-          id="foto-ktm"
-          type="file"
-          accept="image/*"
-          onChange={(e) => {
-            const picked = e.target.files?.[0] ?? null;
-            setPhotoFile(picked);
-            setPhotoName(picked?.name ?? "ktm-preview.jpg");
-            setFormError("");
-          }}
-          className="mt-1 block min-h-11 w-full rounded-xl border-2 border-[#111827] bg-[#F8FAFC] p-2 text-sm font-semibold"
-        />
-        {photoName && (
-          <p className="mt-1 text-xs font-bold text-[#15803D]">
-            {isEn ? "Selected file:" : "File terpilih:"} {photoName}
-          </p>
-        )}
-      </div>
+      <FilePickerField
+        id="foto-ktm"
+        label={isEn ? "Unilak Student ID (KTM) Photo" : "Foto KTM Unilak"}
+        buttonLabel={
+          photoName
+            ? isEn
+              ? "Change Photo"
+              : "Ganti Foto"
+            : isEn
+              ? "Choose KTM Photo"
+              : "Pilih Foto KTM"
+        }
+        statusText={
+          photoName ||
+          (isEn ? "No KTM photo selected" : "Belum ada foto KTM dipilih")
+        }
+        hint={
+          isEn
+            ? "JPG, PNG, or WebP • Clear front photo of your KTM"
+            : "JPG, PNG, atau WebP • Foto tampak depan KTM yang jelas"
+        }
+        hasSelection={Boolean(photoName)}
+        onChange={(e) => {
+          const picked = e.target.files?.[0] ?? null;
+          if (!picked) return;
+          setPhotoFile(picked);
+          setPhotoName(picked.name);
+          setFormError("");
+        }}
+      />
 
       <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#111827]/40 bg-[#FEF9C3]/75 p-3 text-xs font-semibold leading-snug text-[#111827]">
         <input
@@ -1669,19 +1675,57 @@ export default function ProfilPage() {
             </div>
 
             <div className="space-y-2">
-              <label
-                htmlFor="edit-foto-listing"
-                className="block text-xs font-extrabold text-[#111827]"
-              >
-                {isEn ? "Listing Photos (Max 5)" : "Foto Listing (Maks. 5 Foto)"}
-              </label>
-              <input
+              <FilePickerField
                 id="edit-foto-listing"
-                type="file"
-                accept="image/*"
+                label={
+                  isEn
+                    ? "Listing Photos (Max 5)"
+                    : "Foto Listing (Maks. 5 Foto)"
+                }
+                buttonLabel={
+                  editCompressing
+                    ? isEn
+                      ? "Compressing..."
+                      : "Mengompres..."
+                    : editKeepImages.length + editNewImages.length > 0
+                      ? isEn
+                        ? "Add Photos"
+                        : "Tambah Foto"
+                      : isEn
+                        ? "Choose Photos"
+                        : "Pilih Foto"
+                }
+                statusText={
+                  editCompressing
+                    ? isEn
+                      ? "Processing images..."
+                      : "Sedang memproses gambar..."
+                    : editKeepImages.length + editNewImages.length >= 5
+                      ? isEn
+                        ? "5/5 photos selected (limit reached)"
+                        : "5/5 foto terpilih (batas maksimal)"
+                      : editKeepImages.length + editNewImages.length > 0
+                        ? isEn
+                          ? `${editKeepImages.length + editNewImages.length}/5 photos selected`
+                          : `${editKeepImages.length + editNewImages.length}/5 foto terpilih`
+                        : isEn
+                          ? "No photos selected"
+                          : "Belum ada foto dipilih"
+                }
+                hint={
+                  isEn
+                    ? "JPG, PNG, or WebP • Max 5 photos"
+                    : "JPG, PNG, atau WebP • Maks. 5 foto"
+                }
                 multiple
+                disabled={
+                  editCompressing ||
+                  editKeepImages.length + editNewImages.length >= 5
+                }
+                hasSelection={
+                  editKeepImages.length + editNewImages.length > 0
+                }
                 onChange={(e) => void handleEditPhotoChange(e)}
-                className="block min-h-11 w-full rounded-xl border-2 border-[#111827] bg-[#F8FAFC] p-2 text-xs font-semibold text-[#111827]"
               />
               {editCompressing && (
                 <p role="status" className="text-xs font-bold text-[#15803D]">

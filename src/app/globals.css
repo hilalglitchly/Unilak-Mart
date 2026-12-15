@@ -221,7 +221,8 @@
 }
 
 .listing-card-shell:has(a.card-link:focus-visible),
-.search-bar-shell:has(input:focus-visible) {
+.search-bar-shell:has(input:focus-visible),
+.file-picker-shell:has(input:focus-visible) {
   outline: 3px solid #15803d;
   outline-offset: 2px;
 }
@@ -329,8 +330,10 @@ html.dark :focus-visible,
 
 html.dark .listing-card-shell:has(a.card-link:focus-visible),
 html.dark .search-bar-shell:has(input:focus-visible),
+html.dark .file-picker-shell:has(input:focus-visible),
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .listing-card-shell:has(a.card-link:focus-visible),
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .search-bar-shell:has(input:focus-visible) {
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .search-bar-shell:has(input:focus-visible),
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .file-picker-shell:has(input:focus-visible) {
   outline: 3px solid #facc15;
   outline-offset: 2px;
 }

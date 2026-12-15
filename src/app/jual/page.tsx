@@ -4,6 +4,7 @@ import { AlertCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { FilePickerField } from "@/components/FilePickerField";
 import { GuestAuthGate } from "@/components/GuestAuthGate";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { compressListingImages, type CompressedListingImage } from "@/lib/listing-images";
@@ -273,19 +274,52 @@ export default function JualPage() {
         >
           {/* Upload Maks 5 Foto + Kompresi Browser */}
           <div className="space-y-2">
-            <label
-              htmlFor="upload-foto-listing"
-              className="block text-xs font-extrabold text-[#111827]"
-            >
-              {isEn ? "Item / UMKM Photos (Max 5 Photos)" : "Foto Barang / UMKM (Maks. 5 Foto)"}
-            </label>
-            <input
+            <FilePickerField
               id="upload-foto-listing"
-              type="file"
-              accept="image/*"
+              label={
+                isEn
+                  ? "Item / UMKM Photos (Max 5 Photos)"
+                  : "Foto Barang / UMKM (Maks. 5 Foto)"
+              }
+              buttonLabel={
+                compressing
+                  ? isEn
+                    ? "Compressing..."
+                    : "Mengompres..."
+                  : compressedImages.length > 0
+                    ? isEn
+                      ? "Add Photos"
+                      : "Tambah Foto"
+                    : isEn
+                      ? "Choose Photos"
+                      : "Pilih Foto"
+              }
+              statusText={
+                compressing
+                  ? isEn
+                    ? "Processing images..."
+                    : "Sedang memproses gambar..."
+                  : compressedImages.length >= 5
+                    ? isEn
+                      ? "5/5 photos selected (limit reached)"
+                      : "5/5 foto terpilih (batas maksimal)"
+                    : compressedImages.length > 0
+                      ? isEn
+                        ? `${compressedImages.length}/5 photos selected`
+                        : `${compressedImages.length}/5 foto terpilih`
+                      : isEn
+                        ? "No photos selected"
+                        : "Belum ada foto dipilih"
+              }
+              hint={
+                isEn
+                  ? "JPG, PNG, or WebP • Auto-compressed"
+                  : "JPG, PNG, atau WebP • Otomatis dikompres"
+              }
               multiple
+              disabled={compressing || compressedImages.length >= 5}
+              hasSelection={compressedImages.length > 0}
               onChange={handlePhotoChange}
-              className="block min-h-11 w-full rounded-xl border-2 border-[#111827] bg-[#F8FAFC] p-2 text-sm font-semibold text-[#111827]"
             />
             {compressing && (
               <p role="status" className="text-xs font-bold text-[#15803D]">
@@ -293,9 +327,13 @@ export default function JualPage() {
               </p>
             )}
             {photoError && (
-              <p role="alert" className="text-xs font-bold text-[#991B1B]">
-                {photoError}
-              </p>
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-[#991B1B] bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{photoError}</span>
+              </div>
             )}
             {compressedImages.length > 0 && (
               <ul className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-3">

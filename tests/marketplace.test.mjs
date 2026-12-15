@@ -346,3 +346,26 @@ test("PWA mobile manifest and icon files define complete installability metadata
   assert.match(layoutSource, /appleWebApp/);
   assert.match(layoutSource, /themeColor/);
 });
+
+test("FilePickerField is the sole file input component with accessible focus styling across forms", () => {
+  const pickerSource = fs.readFileSync(
+    path.join(ROOT, "src/components/FilePickerField.tsx"),
+    "utf8"
+  );
+  assert.match(pickerSource, /type="file"/);
+  assert.match(pickerSource, /className="sr-only"/);
+  assert.match(pickerSource, /aria-labelledby/);
+  assert.match(pickerSource, /file-picker-shell/);
+
+  const jualSource = fs.readFileSync(path.join(ROOT, "src/app/jual/page.tsx"), "utf8");
+  const profilSource = fs.readFileSync(path.join(ROOT, "src/app/profil/page.tsx"), "utf8");
+  assert.doesNotMatch(jualSource, /type="file"/);
+  assert.doesNotMatch(profilSource, /type="file"/);
+  assert.match(jualSource, /<FilePickerField[\s\S]*id="upload-foto-listing"/);
+  assert.match(profilSource, /<FilePickerField[\s\S]*id="foto-ktm"/);
+  assert.match(profilSource, /<FilePickerField[\s\S]*id="edit-foto-listing"/);
+
+  const cssSource = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
+  assert.match(cssSource, /\.file-picker-shell:has\(input:focus-visible\)/);
+  assert.match(cssSource, /html\.dark[\s\S]*\.file-picker-shell:has\(input:focus-visible\)/);
+});
